@@ -13,7 +13,11 @@ const scenes = SCENES.map((scene, i) => {
   const el = document.createElement('section');
   el.className = 'scene' + (scene.light ? ' light' : '');
   el.innerHTML = scene.html;
-  for (const img of $$(el, 'img[data-clip]')) img.style.objectPosition = `${CLIPS[img.dataset.clip][2] * 100}% 50%`;
+  for (const img of $$(el, 'img[data-clip]')) {
+    const [, , x, , y = .5] = CLIPS[img.dataset.clip];
+    img.style.objectPosition = `${x * 100}% ${y * 100}%`;
+    img.style.transformOrigin = `50% ${y * 100}%`;
+  }
   document.getElementById('stage').append(el);
   return { ...scene, el, to: SCENES[i + 1]?.from ?? DURATION };
 });
@@ -85,12 +89,16 @@ function animate(scene, t, frame) {
   $$(root, '.links path').forEach(el => el.style.strokeDashoffset = -t * 120);
   $$(root, '.flow u').forEach(el => el.style.backgroundPositionY = `${t * 400}px`);
   $$(root, '.cta').forEach(el => el.style.boxShadow = `0 0 0 ${(age * 1.4 % 1) * 70}px rgba(37,211,102,${.5 * (1 - age * 1.4 % 1)})`);
-  $$(root, '.tap').forEach(el => el.style.transform = `scale(${1 - .25 * Math.max(0, Math.sin((t - 50.3) * 7)) * (t > 50.3)})`);
+  $$(root, '.tap').forEach(el => {
+    const since = t - el.dataset.at - .4;
+    el.style.transform = `scale(${1 - .25 * Math.max(0, Math.sin(since * 7)) * (since > 0)})`;
+  });
   // The square peg bumps against the round hole until the "no".
-  $$(root, '.peg:not(.fits)').forEach(el => {
-    const fall = out(clamp((t - 40.7) / .5)), bump = t > 41.2 && t < 42.4 ? Math.abs(Math.sin((t - 41.2) * 8)) : 0;
-    const bounce = out(clamp((t - 42.4) / .3));
-    el.style.translate = `${bounce * 260}px ${lerp(-350, 0, fall) - bump * 90}px`;
+  $$(root, '.peg[data-fall]').forEach(el => {
+    const { fall, no } = el.dataset, hit = +fall + .5;
+    const drop = out(clamp((t - fall) / .5)), bump = t > hit && t < no ? Math.abs(Math.sin((t - hit) * 8)) : 0;
+    const bounce = out(clamp((t - no) / .3));
+    el.style.translate = `${bounce * 260}px ${lerp(-350, 0, drop) - bump * 90}px`;
     el.style.rotate = `${bump * 8 + bounce * 24}deg`;
   });
 }
@@ -118,11 +126,11 @@ const transitions = {
   flash: (el, p) => el.style.scale = lerp(1.2, 1, expo(p)),
 };
 
-function caption(t) {
+function caption(t, scene) {
   const box = document.getElementById('caption');
   const chunk = chunks.find(c => t >= c.from && t < c.to);
   // The end card and the giant phone number already spell out what is being said.
-  box.hidden = !chunk || chunk.from >= 48.9 || /^\d/.test(chunk.words[0].text);
+  box.hidden = !chunk || scene.captions === false || /^\d/.test(chunk.words[0].text);
   if (box.hidden) return;
   box.innerHTML = '<p>' + chunk.words.map((w, i) => {
     const now = t >= w.at && t < (chunk.words[i + 1]?.at ?? chunk.to);
@@ -144,16 +152,16 @@ window.seek = async t => {
   if (entering) transitions[scene.tr](scene.el, p, scenes[current - 1].el, frame);
 
   const flash = document.getElementById('flash');
-  flash.style.opacity = Math.max(0, ...[[17.56, .9], [26.3, .35], [42.8, 1], [1.34, .5]].map(([at, a]) => t >= at ? a * (1 - clamp((t - at) / .25)) : 0));
+  flash.style.opacity = Math.max(0, ...FLASHES.map(([at, a]) => t >= at ? a * (1 - clamp((t - at) / .25)) : 0));
   const wipes = scenes.filter(s => s.tr === 'wipe').map(s => (t - s.from) / TRANSITION);
   const w = wipes.find(x => x > -.6 && x < 1.6);
   $$(document.getElementById('wipe'), 'i').forEach((el, i) =>
     el.style.translate = w === undefined ? '-3000px 0' : `${lerp(-2500, 1900, clamp((w + .6) / 2.2 - i * .03))}px 0`);
 
-  document.getElementById('bug').style.opacity = scene.brand || t >= 34.18 && t < 36.42 ? 0 : 1;
+  document.getElementById('bug').style.opacity = scene.brand ? 0 : 1;
   document.getElementById('bug').classList.toggle('light', !!scene.light);
   document.getElementById('progress').style.width = `${100 * t / DURATION}%`;
-  caption(t);
+  caption(t, scene);
   await Promise.all($$(scene.el.parentElement, 'section:not([style*="none"]) img').map(img => img.decode()));
 };
 

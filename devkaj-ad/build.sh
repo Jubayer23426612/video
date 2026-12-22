@@ -4,17 +4,25 @@
 set -euo pipefail
 voice=$(realpath "$1")
 cd "$(dirname "$0")"
-mkdir -p build/footage build/fonts
+mkdir -p build/footage build/fonts build/audio
 
 # Cache a download only once it has arrived whole: fetch file url
 fetch() { [ -s "$1" ] || { curl -fsSL -o "$1.part" "$2" && mv "$1.part" "$1"; }; }
 
+# Newer Mixkit uploads live at another path.
+fetch build/footage/99896.mp4 https://assets.mixkit.co/active_storage/video_items/99896/1717188032/99896-video-1080.mp4
 for id in $(node -p 'Object.values(require("./scenes").CLIPS).map(c => c[0]).join(" ")'); do
   file=build/footage/$id.mp4 url=https://assets.mixkit.co/videos/$id/$id
   fetch "$file" "$url-1080.mp4" 2>/dev/null || fetch "$file" "$url-720.mp4"
 done
 fetch build/fonts/AnekBangla.ttf \
   'https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf'
+sfx=https://assets.mixkit.co/active_storage/sfx
+fetch build/audio/whoosh.mp3 $sfx/166/166-preview.mp3
+fetch build/audio/impact.mp3 $sfx/1143/1143-preview.mp3
+fetch build/audio/pop.mp3 $sfx/2358/2358-preview.mp3
+fetch build/audio/message.mp3 $sfx/2354/2354-preview.mp3
+fetch build/audio/music.mp3 https://assets.mixkit.co/music/1167/1167.mp3  # "Close Up", Michael Ramir C.
 
 export NODE_PATH=${NODE_PATH:-$PWD/build/node_modules}
 node -e 'require("playwright")' 2>/dev/null || npm install --prefix build --no-audit --no-fund playwright@1.49
