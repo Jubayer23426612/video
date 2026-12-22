@@ -19,10 +19,10 @@ SCENES, SFX, DURATION = json.loads(subprocess.check_output(['node', '-p', (
     'const s = require("./scenes"); JSON.stringify([s.SCENES.map(x => [x.from, x.tr]), s.SFX, s.DURATION])')], cwd=ROOT))
 
 # Effect peaks, in dB below the voice's peak.
-EFFECTS = {'whoosh': -18, 'pop': -19, 'message': -17, 'impact': -14}
+EFFECTS = {'whoosh': -26, 'pop': -27, 'message': -25, 'impact': -22}
 # Music loudness against the voice in the pauses, and how much further speech pushes
 # the music and effects down.
-MUSIC_DB, DUCK_DB = -16, -6
+MUSIC_DB, DUCK_DB = -19, -9
 
 
 def ffmpeg(*args, **kwargs):
