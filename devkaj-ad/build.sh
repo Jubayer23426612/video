@@ -8,7 +8,7 @@ mkdir -p build/footage build/fonts
 
 for id in $(node -p 'Object.values(require("./scenes").CLIPS).map(c => c[0]).join(" ")'); do
   file=build/footage/$id.mp4 url=https://assets.mixkit.co/videos/$id/$id
-  [ -s "$file" ] || curl -fsSL -o "$file" "$url-1080.mp4" || curl -fsSL -o "$file" "$url-720.mp4"
+  [ -s "$file" ] || curl -fsL -o "$file" "$url-1080.mp4" || curl -fsSL -o "$file" "$url-720.mp4"
 done
 [ -s build/fonts/AnekBangla.ttf ] || curl -fsSL -o build/fonts/AnekBangla.ttf \
   'https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf'
