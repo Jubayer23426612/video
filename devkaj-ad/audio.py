@@ -89,6 +89,7 @@ length = int(DURATION * SR)
 voice = np.zeros(length)
 add(voice, 0, decode(sys.argv[1], 'highpass=f=70,acompressor=threshold=-22dB:ratio=3:attack=6:release=140:makeup=6dB,'
                                   'alimiter=limit=0.7:level=false'))
+voice *= .7 / np.abs(voice).max()  # so that a quiet recording still counts as speech below
 
 envelope = np.convolve(np.abs(voice), np.ones(SR // 5) / (SR // 5), 'same')
 duck = amp(DUCK_DB) ** np.clip(envelope / .05, 0, 1)
