@@ -17,10 +17,10 @@ fetch build/fonts/AnekBangla.ttf \
   'https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf'
 
 export NODE_PATH=${NODE_PATH:-$PWD/build/node_modules}
-node -e 'require("playwright")' 2>/dev/null || {
-  npm install --prefix build --no-audit --no-fund playwright@1.49
-  npx --prefix build playwright install chromium
-}
+node -e 'require("playwright")' 2>/dev/null || npm install --prefix build --no-audit --no-fund playwright@1.49
+# Run even when the package is there, since an earlier browser download may have failed.
+# Use that package's own CLI so the browser matches its version.
+node "$(node -p 'require.resolve("playwright/package.json").replace("package.json", "cli.js")')" install chromium
 
 node render.js
 python3 audio.py "$voice"
