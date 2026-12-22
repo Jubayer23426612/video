@@ -136,8 +136,11 @@ img { display: block; }
 .handset { left: 250px; top: 360px; }
 .handset > div { width: 580px; height: 960px; }
 .handset .dash { width: 700px; height: 1190px; padding-top: 60px; transform: scale(.777); transform-origin: top left; }
-.handset .grid, .handset .metric.profit { grid-template-columns: 1fr; grid-column: auto; }
-.handset .metric.profit { flex-direction: column; align-items: flex-start; }
+.handset .grid { grid-template-columns: 1fr; }
+.handset .profit { display: grid; grid-template-columns: 1fr auto; grid-column: auto; align-content: center; }
+.handset .profit small { font-size: 36px; }
+.handset .profit b { font-size: 68px; }
+.handset .profit strong { grid-area: 1 / 2 / span 2; align-self: center; }
 .handset .bars, .handset .line, .handset .rows { display: none; }
 .laptop { left: 70px; top: 650px; }
 .laptop > div { width: 940px; height: 600px; overflow: hidden; border: 18px solid var(--midnight); border-radius: 34px 34px 0 0; background: #fff; box-shadow: 0 0 0 4px #5A5F86; }
