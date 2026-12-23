@@ -226,28 +226,58 @@ function reading(time) {
 }
 
 function motion(time) {
-  stage(time);
-  const reveal = ease(time, 14.42, .68);
-  headline(reveal < .5 ? 'আপনার ব্যবসার জন্য' : 'মোশন গ্রাফিক্স', 371, white, 101);
-  for (let index = 0; index < 15; index++) {
-    const angle = index * tau / 15 + time * .84;
-    const radius = 374 + 40 * sin(index * .7 + time * 4);
-    layer(540 + radius * cos(angle), 857 + radius * sin(angle), .86 + .23 * sin(angle), angle * 2, () => {
-      const color = [lemon, mint, coral, white, '#ac88ff'][index % 5];
-      if (index % 3 === 0) circle(0, 0, 43, null, color, 21);
-      if (index % 3 === 1) box(-45, -45, 90, 90, 23, color);
-      if (index % 3 === 2) sparkle(0, 0, 77, color);
+  stage(time, true);
+  const finish = ease(time, 14.59, .79);
+  const progressBar = progress(time, 12.87, 4.62);
+  const turn = sin((time - 13) * 3);
+  headline(time < 14.87 ? 'আপনার পণ্য থেকে' : 'মোশন গ্রাফিক্স ভিডিও', 351, ink, 98);
+  layer(540, 882, .94 + .06 * finish, 0, () => {
+    card(-456, -464, 912, 928, 53, ink);
+    text('ভিডিও এডিটর', -403, -386, 47, white, 650, 'left');
+    circle(214, -403, 11, '#ff6e67');
+    text('PREVIEW', 313, -389, 35, white, 660);
+    ctx.save();
+    ctx.clip(box(-419, -342, 838, 526, 31, white));
+    layer(0, 0, 1, 0, () => {
+      box(-419, -342, 838, 526, 0, gradient(-413, -342, 412, 184, '#252091', '#5136f3', '#9e66ff'));
+      for (let index = 0; index < 13; index++) {
+        const left = ((time * 392 + index * 143) % 1260) - 540;
+        const top = index * 44 - 330;
+        line(`M${left} ${top}l175 -64`, '#ffffff42', 7);
+      }
+      text('গতি', -365, -166, 116, lemon, 790, 'left');
+      text('তোমার!', -362, -75, 83, white, 750, 'left');
+      sparkle(314, -265, 42, lemon, time * 2);
+      sparkle(-306, 76, 37, white, time);
+    }, finish);
+    const angle = -.08 - finish * .25 + turn * .13;
+    layer(154 * finish, -74 + finish * (62 + 24 * turn), .89 - .16 * finish + .03 * turn, angle, () => {
+      sneaker();
+      layer(0, 0, 1, 0, () => {
+        box(-332, -212, 664, 362, 0, null, blue, 4);
+        for (const left of [-332, 332]) {
+          for (const top of [-212, 150]) box(left - 11, top - 11, 22, 22, 4, white, blue, 4);
+        }
+        cursor(329, 151, .15);
+      }, 1 - finish);
     });
-  }
-  layer(540, 857, 1 - .3 * reveal, -.1 * reveal, () => {
-    card(-292, -125, 584, 250, 75);
-    brand(0, 0, 507);
-  }, 1 - reveal);
-  layer(540, 855, reveal, (1 - reveal) * -2, () => {
-    for (let index = 5; index >= 0; index--) {
-      layer(-index * 10, index * 16, 2.35, sin(time * 3 - index * .18) * .21, () => {
-        path('M-61-91Q-80-102-80-77V77Q-80 102-61 91L87 13Q109 0 87-13Z', [lemon, mint, aqua, blue, '#7446f4', '#a883f5'][index]);
+    ctx.restore();
+    play(-378, 241, .36);
+    box(-308, 234, 704, 13, 7, '#454e73');
+    box(-308, 234, 704 * progressBar, 13, 7, mint);
+    circle(-308 + 704 * progressBar, 240, 13, white);
+    for (let index = 0; index < 6; index++) {
+      layer(-345 + index * 138, 334, 1, 0, () => {
+        box(-65, -46, 130, 92, 10, index < 2 ? white : '#ad97ff');
+        layer(0, 4, .18, -.07 * index, sneaker);
       });
     }
+    for (let index = 0; index < 102; index++) {
+      const height = 7 + 28 * sin(index * 24) ** 2;
+      box(index * 8 - 407, 413 - height / 2, 5, height, 3, mint);
+    }
+    const head = -407 + 814 * progressBar;
+    box(head, 281, 6, 156, 3, '#ff615d');
+    circle(head + 3, 285, 10, '#ff615d');
   });
 }

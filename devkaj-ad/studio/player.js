@@ -56,7 +56,7 @@ window.seek = time => {
     draw(time, start);
     ctx.restore();
   } else draw(time, start);
-  if (time < 53.39 && !(time > 13.21 && time < 14.53) && !(time > 46.1 && time < 47.48)) {
+  if (time < 53.39 && !(time > 46.1 && time < 47.48)) {
     box(405, 96, 270, 91, 42, white);
     brand(540, 142, 216);
   }
