@@ -41,43 +41,95 @@ function orbit(time) {
   }
 }
 
-function hook(time) {
-  stage(time);
-  const post = ease(time, 1.46, .81);
-  const reveal = ease(time, 6.77, .86);
-  const loss = ease(time, 3.48, .63);
-  const mood = post - reveal;
-  const label = time < 1.9 ? 'পণ্য ভালো।' : time < 3.6 ? 'পোস্ট দিলেন…' : time < 5.34 ? 'কেউ দেখছে না?' : time < 7.06 ? 'সমস্যা পণ্যে নয়।' : 'উপস্থাপনায়।';
-  headline(label, 369, time > 7.06 ? lemon : white, 122);
-  layer(0, 0, 1, 0, () => orbit(time), 1 - mood);
-  layer(540, 862, .12 + mood * .88, -.08 + .08 * mood, () => {
-    card(-378, -410, 756, 820, 46);
-    circle(-277, -312, 49, blue);
-    text('A', -277, -291, 58, white, 720);
-    text('Aero Watch', -202, -313, 46, ink, 690, 'left');
-    text('নতুন কালেকশন', -202, -265, 35, muted, 490, 'left');
-    box(-338, -225, 676, 465, 25, '#edf0f4');
-    for (let index = 0; index < 3; index++) circle(239 + index * 24, -313, 6, muted);
-    line('M-283 316Q-251 271-219 316Q-251 361-283 316Z', muted, 5);
-    circle(-251, 316, 10, muted);
-    text('০ ভিউ', -141, 330, 42, muted);
-    box(69, 277, 237, 82, 20, '#e9ebff');
-    text('পোস্ট', 188, 333, 43, blue, 660);
-    layer(183, 300 + 233 * (1 - rise(time, 2.15)), 1, -.15, () => cursor(0, 0), 1 - loss);
-    layer(190, 156, loss, -.09, () => {
-      card(-166, -61, 332, 122, 39, '#fa4d4b');
-      text('০ মেসেজ', 0, 20, 58, white, 690);
-    });
-  }, mood);
-  const zoom = 1.05 - .18 * rise(time, 0, 1.3) - .39 * post + .44 * reveal;
-  layer(540, 860 + 16 * sin(time * 3), zoom, -.32 * (1 - mood) + .14 * sin(time * 1.7) + reveal * tau, () => watch(time));
-  if (reveal) {
-    layer(260, 636, reveal, -.17, () => sparkle(0, 0, 65, lemon, time));
-    layer(796, 1113, reveal, -.12, () => {
-      card(-138, -58, 276, 116, 28, lemon);
-      text('AERO', 0, 25, 75, night, 790);
+function burst(time, center, edge) {
+  box(0, 0, 1080, 1920, 0, radial(540, 818, 1100, ivory, center, edge));
+  for (let index = 0; index < 24; index++) {
+    layer(540, 850, 1, time * .21 + index * tau / 24, () => {
+      path('M0 0L-58-1270H63Z', '#fff8c72e');
+      const radius = 350 + ((time * 496 + index * 157) % 668);
+      box(-5, -radius, 10, 57, 5, '#ffffff88');
     });
   }
+  for (let index = 0; index < 18; index++) {
+    const angle = index * 2.4 + time * .55;
+    layer(540 + 489 * cos(angle), 873 + 469 * sin(angle), 1, angle + time * 2.4, () => {
+      if (index % 3 === 0) sparkle(0, 0, 36, white);
+      else box(-8, -19, 16, 38, 4, index % 2 ? '#ff3775' : blue);
+    });
+  }
+}
+
+function lineup(time) {
+  burst(time, '#ffd93e', '#ff7238');
+  headline('পণ্য ভালো!', 370, ink, 158);
+  const items = [
+    [219, 610, .63, -.27, headphones], [528, 565, .42, -.13, () => burger(27)],
+    [856, 642, .66, .34, () => can(time)], [224, 1193, .67, -.23, camera],
+    [839, 1181, .41, .41, () => watch(time)], [522, 889, 1.05, -.17, sneaker],
+  ];
+  const exit = ease(time, 1.65, .46);
+  items.forEach(([left, top, size, tilt, render], index) => {
+    const beat = sin(Math.PI * progress(time, [0, .22, .43, .82, 1.14, .76][index], .56));
+    const drift = time * 4 + index * 2;
+    const zoom = 1 + .045 * sin(drift) + .135 * beat;
+    layer(left + 15 * sin(drift) + (left - 540) * 2 * exit, top + 24 * cos(drift) - exit * 1220,
+      size * zoom, tilt + .13 * sin(drift) + exit * .6, render);
+  });
+  sparkle(484, 1153, 55 + 18 * sin(time * 7), white, time * 1.6);
+}
+
+function feed(time) {
+  burst(time, '#6bead9', '#0aabda');
+  const slides = ease(time, 2.53, .52) + ease(time, 3.37, .56);
+  const missed = rise(time, 3.96, .51);
+  headline(time < 3.72 ? 'পোস্ট দিলেন…' : 'কেউ দেখছে না?', 358, ink, 124);
+  const posts = [[camera, '#ffcbdc'], [headphones, '#c4f9ed'], [sneaker, '#e5deff']];
+  posts.forEach(([render, color], index) => {
+    const offset = index - slides;
+    if (Math.abs(offset) > 1.31) return;
+    layer(540 + 852 * offset, 860 + 105 * offset ** 2, 1 - .29 * Math.abs(offset), .14 * offset, () => {
+      card(-371, -413, 742, 826, 58);
+      circle(-279, -322, 48, '#1877ed');
+      text('f', -277, -282, 101, white, 780);
+      text('নতুন কালেকশন', -199, -301, 50, ink, 670, 'left');
+      for (let dot = 0; dot < 3; dot++) circle(238 + dot * 26, -322, 7, muted);
+      box(-338, -229, 676, 458, 30, color);
+      layer(0, 5, (index === 1 ? .76 : .93) + .04 * sin(time * 5), -.18 + .1 * sin(time * 4), render);
+      line('M-291 318Q-251 268-211 318Q-251 368-291 318Z', muted, 5);
+      circle(-251, 318, 12, muted);
+      text('০ ভিউ', -113, 337, 52, muted);
+      box(61, 267, 248, 102, 26, '#e9ebff');
+      text('পোস্ট', 185, 340, 54, blue, 660);
+    });
+  });
+  layer(675, 1135, 1, 0, () => cursor(0, 0, -.17), 1 - ease(time, 2.43, .37));
+  layer(697, 1036 - 26 * sin(time * 5), missed, -.11, () => {
+    card(-222, -79, 444, 158, 50, '#e52848');
+    text('০ মেসেজ', 0, 25, 77, white, 720);
+  });
+}
+
+function spotlight(time) {
+  const shots = [
+    [5.2, '#ffb0cf', '#ff4189', 1.35, camera], [6.14, '#8af7e6', '#02b3c0', 1.57, headphones],
+    [7.02, '#ffe948', '#ff6921', 1.39, sneaker], [8.02, '#ffc3fa', '#9674ff', 1.26, () => burger(50 + 46 * cos(time * 7))],
+  ];
+  const [start, center, edge, scale, draw] = shots.findLast(([at]) => at <= time);
+  burst(time, center, edge);
+  const age = time - start;
+  const pop = rise(age, 0, .51);
+  headline(time < 7.02 ? 'সমস্যা পণ্যে নয়।' : 'উপস্থাপনায়।', 374, ink, 123);
+  oval(540, 1305, 252 + 52 * sin(age * 5), 36, '#4a143928');
+  layer(540 + (1 - pop) * 360, 857 - 44 * sin(age * 5), scale * (1.18 - .22 * pop + .09 * age),
+    -.31 + .43 * age + .38 * (1 - pop), draw);
+  sparkle(195, 572, 58, white, time * 2.5);
+  sparkle(885, 1147, 69, lemon, -time * 2.5);
+}
+
+function hook(time) {
+  if (time < 1.8) lineup(time);
+  else if (time < 5.2) feed(time);
+  else spotlight(time);
 }
 
 function citrus(time) {

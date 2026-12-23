@@ -17,6 +17,66 @@ function sparkle(left, top, size, color, angle = 0) {
   layer(left, top, size / 50, angle, () => path('M0-50Q4-3 44 0Q4 4 0 50Q-4 4-44 0Q-4-3 0-50', color));
 }
 
+function sneaker() {
+  const upper = gradient(-120, -177, 68, 91, '#a081ff', '#563aff', '#3620b8', '#181365');
+  path('M-279 65L-265-107Q-262-132-234-128L-207-112Q-123-52-80-142L-49-173L128-35Q163-9 263 9Q314 15 305 77L217 107H-227Z', upper);
+  path('M-263-109L-289-179L-254-189L-220-119ZM-90-125L-68-187L-28-179L-8-109Z', lemon);
+  path('M-268-115Q-155-21-87-137L-45-108Q-142 16-268-76Z', '#1a1744');
+  path('M-269-90L-213-55L-157 36L-255 54Z', '#8260ff');
+  path('M-277 6L-197 10L-129 52L-273 63Z', lemon);
+  path('M-65-141L-41-168L144-31L92 0Z', '#8b68ff');
+  for (let index = 0; index < 5; index++) {
+    layer(-38 + index * 31, -117 + index * 22, 1, -.61, () => {
+      circle(-20, 0, 10, ink);
+      box(-23, -6, 71, 12, 6, ivory);
+    });
+  }
+  path('M-162 34L-78-46L-11-27L-100 34ZM-76 34L3-22L59-5L-6 34Z', mint);
+  path('M120 46Q162-8 231 11Q305 22 302 54Z', '#7352fe');
+  path('M-283 64Q56 107 310 47L295 94Q220 136-268 115Z', ink);
+  path('M-284 40Q-228 22-110 49Q66 85 312 39L305 76Q257 119-14 103L-285 94Z', gradient(0, 40, 0, 112, white, '#bacef4'));
+  box(-257, 55, 153, 26, 13, '#171341');
+  box(-246, 60, 130, 13, 7, mint);
+  for (let index = 0; index < 8; index++) line(`M${-44 + index * 37} 89l-7 19`, '#6773ae', 4);
+}
+
+function headphones() {
+  const teal = gradient(-222, -201, 220, 190, '#2ff1cb', '#049eaf', '#045369');
+  const padding = gradient(-62, 0, 66, 0, '#101632', '#394662', '#060e28');
+  line('M-187 39V-24C-187-312 187-312 187-24V39', ink, 58);
+  line('M-188 0C-216-339 216-339 188 0', teal, 44);
+  line('M-195-64C-165-294 165-294 195-64', '#a7fff6', 6);
+  for (const side of [-1, 1]) {
+    layer(side * 163, 102, 1, -side * .32, () => {
+      box(-57, -125, 114, 250, 53, padding, '#323e5d', 6);
+      box(side * 58 - 46, -110, 92, 219, 44, teal, '#0b606e', 5);
+      box(side * 73 - 14, -62, 28, 125, 14, '#033946');
+      box(side * 73 - 7, -33, 14, 67, 7, mint);
+    });
+  }
+}
+
+function camera() {
+  const body = gradient(0, -126, 0, 127, '#ffb6d7', '#ff689a', '#d7255f');
+  box(-195, -136, 97, 45, 12, '#971744');
+  box(-82, -165, 203, 78, 25, body);
+  box(-38, -149, 114, 37, 8, night);
+  box(-239, -113, 478, 263, 53, '#a6224a');
+  box(-239, -130, 478, 262, 53, body);
+  box(-209, -91, 77, 43, 12, white);
+  circle(-167, 24, 32, '#ee244e', ivory, 6);
+  circle(182, -71, 17, '#fff9bf');
+  layer(26, 10, 1, 0, () => {
+    circle(0, 9, 127, '#7f1c57');
+    circle(0, 0, 126, ink, white, 8);
+    circle(0, 0, 98, '#39405a', '#7787a6', 4);
+    circle(0, 0, 82, radial(14, 21, 93, '#58edfc', '#3546a7', '#110d2e', '#685fba'));
+    circle(0, 0, 41, '#060b34');
+    circle(-24, -41, 21, '#ffffffbc');
+    circle(34, 35, 11, mint);
+  });
+}
+
 function watch(time) {
   const steel = gradient(-216, -175, 229, 185, '#273651', '#b8cbdf', '#fffeff', '#57687a', '#162439', '#fff', '#71859a');
   box(-118, -440, 236, 880, 75, gradient(-118, 0, 118, 0, '#15273c', '#405974', '#1a314a', '#13253c', '#486581'));
