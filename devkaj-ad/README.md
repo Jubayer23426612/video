@@ -7,6 +7,16 @@ It fetches Anek Bangla (SIL Open Font License), installs Playwright and Chromium
 then writes `build/devkaj-ad-music.mp4` and `build/devkaj-ad-nomusic.mp4`.
 Both use the same illustration, timed captions, voice and synthesized effects.
 
+## Video production showcase
+
+For the separate 70-second studio spot use `STUDIO=1 ./build.sh "voice (1).mp3"`.
+Both MP4s go in `build/studio/`, separate from the software ad. Preview one
+frame with `studio.html?t=19.8` or prefix the stills command with `STUDIO=1`.
+In `studio/`, `objects.js` draws the sample products, `campaign.js` composes
+their promos and `edit.js` illustrates the production process and WhatsApp CTA.
+`player.js` holds the scene cuts, transitions and short phrases from the SRT.
+The two ads share drawing helpers, brand assets, the renderer and audio mixer.
+
 After building, open `ad.html?t=28` or run
 `NODE_PATH=build/node_modules node render.js 0 12.5 28 41` for stills in `build/stills`.
 The page previews one frame, not audio playback. Reload after edits.

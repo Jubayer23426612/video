@@ -18,12 +18,14 @@ node -e 'require("playwright")' 2>/dev/null || npm install --prefix build --no-a
 # Use that package's own CLI so the browser matches its version.
 node "$(node -p 'require.resolve("playwright/package.json").replace("package.json", "cli.js")')" install chromium
 
+output=build
+if [[ ${STUDIO:-0} = 1 ]]; then output=build/studio; fi
 node render.js
 python3 audio.py "$voice"
-ffmpeg -y -v error -framerate 30 -i build/shots/%05d.jpg \
+ffmpeg -y -v error -framerate 30 -i "$output/shots/%05d.jpg" \
   -vf scale=in_range=full:out_range=limited:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p -c:v libx264 -preset medium -crf 16 \
-  -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 build/picture.mp4
+  -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 "$output/picture.mp4"
 for mix in music nomusic; do
-  ffmpeg -y -v error -i build/picture.mp4 -i "build/$mix.wav" -c:v copy \
-    -c:a aac -b:a 192k -ac 2 -movflags +faststart "build/devkaj-ad-$mix.mp4"
+  ffmpeg -y -v error -i "$output/picture.mp4" -i "$output/$mix.wav" -c:v copy \
+    -c:a aac -b:a 192k -ac 2 -movflags +faststart "$output/devkaj-ad-$mix.mp4"
 done
