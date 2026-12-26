@@ -20,6 +20,7 @@ node "$(node -p 'require.resolve("playwright/package.json").replace("package.jso
 
 output=build
 if [[ ${STUDIO:-0} = 1 ]]; then output=build/studio; fi
+if [[ ${JUBAYER:-0} = 1 ]]; then output=build/jubayer; fi
 node render.js
 python3 audio.py "$voice"
 ffmpeg -y -v error -framerate 30 -i "$output/shots/%05d.jpg" \

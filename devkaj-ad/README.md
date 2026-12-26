@@ -7,6 +7,15 @@ It fetches Anek Bangla (SIL Open Font License), installs Playwright and Chromium
 then writes `build/devkaj-ad-music.mp4` and `build/devkaj-ad-nomusic.mp4`.
 Both use the same illustration, timed captions, voice and synthesized effects.
 
+## Custom software and websites
+
+Run `JUBAYER=1 ./build.sh DevKaj-Jubayer.mp3` to render the 35-second spot in
+`build/jubayer/`. Open `jubayer.html?t=13.5` after building to preview the
+website reveal. The `jubayer/screens.js` illustrations use sample data.
+`jubayer/story.js` draws the scenes, transitions and caption phrases from
+the supplied SRT, with pauses adjusted to the recording. The final screen
+holds the website address briefly after the voice ends.
+
 ## Video production showcase
 
 For the separate 70-second studio spot use `STUDIO=1 ./build.sh "voice (1).mp3"`.
@@ -15,7 +24,7 @@ frame with `studio.html?t=19.8` or prefix the stills command with `STUDIO=1`.
 In `studio/`, `objects.js` draws the sample products, `campaign.js` composes
 their promos and `edit.js` illustrates the production process and WhatsApp CTA.
 `player.js` holds the scene cuts, transitions and short phrases from the SRT.
-The two ads share drawing helpers, brand assets, the renderer and audio mixer.
+The ads share drawing helpers, brand assets, the renderer and audio mixer.
 
 After building, open `ad.html?t=28` or run
 `NODE_PATH=build/node_modules node render.js 0 12.5 28 41` for stills in `build/stills`.
@@ -33,4 +42,4 @@ The page previews one frame, not audio playback. Reload after edits.
 - `audio.py` generates the score, sweeps, taps and chimes. Set levels with
   `MUSIC_DB`, `SWEEP_DB`, `TAP_DB` and `CHIME_DB`; `DUCK_DB` attenuates them
   under speech. After retiming scenes adjust `effects()` and the caption cues.
-  For a different runtime update `DURATION` in both `render.js` and `audio.py`.
+  For a different runtime update `duration` in `render.js` and `DURATION` in `audio.py`.

@@ -5,9 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const studio = process.env.STUDIO === '1';
-const FPS = 30, WORKERS = 6, DURATION = studio ? 70 : 56;
-const output = studio ? 'build/studio' : 'build';
+const FPS = 30, WORKERS = 6;
+const [pageName, output, duration] = process.env.JUBAYER === '1' ? ['jubayer', 'build/jubayer', 35] :
+  process.env.STUDIO === '1' ? ['studio', 'build/studio', 70] : ['ad', 'build', 56];
 const local = (...parts) => path.join(__dirname, ...parts);
 const emptyDir = dir => { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); return dir; };
 
@@ -17,7 +17,7 @@ async function shoot(times, dir, name) {
   await Promise.all(Array.from({ length: Math.min(WORKERS, times.length) }, async () => {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     page.on('pageerror', error => { throw error; });
-    await page.goto(`file://${local(studio ? 'studio.html' : 'ad.html')}`);
+    await page.goto(`file://${local(`${pageName}.html`)}`);
     await page.evaluate(() => window.ready);
     for (let i; (i = next++) < times.length;) {
       const data = await page.evaluate(time => {
@@ -35,7 +35,7 @@ async function shoot(times, dir, name) {
   if (stills.length) {
     await shoot(stills, emptyDir(local(output, 'stills')), t => `${t.toFixed(2).padStart(5, '0')}.jpg`);
   } else {
-    const times = Array.from({ length: Math.round(DURATION * FPS) }, (_, i) => i / FPS);
+    const times = Array.from({ length: Math.round(duration * FPS) }, (_, i) => i / FPS);
     await shoot(times, emptyDir(local(output, 'shots')), (_, i) => `${String(i).padStart(5, '0')}.jpg`);
   }
 })();
