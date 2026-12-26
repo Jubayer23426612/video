@@ -9,8 +9,19 @@ mkdir -p build/fonts
 # Cache a download only once it has arrived whole: fetch file url
 fetch() { [ -s "$1" ] || { curl -fsSL -o "$1.part" "$2" && mv "$1.part" "$1"; }; }
 
-fetch build/fonts/AnekBangla.ttf \
-  'https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf'
+if [[ ${JUBAYER:-0} = 1 ]]; then
+  mkdir -p build/jubayer/photos
+  fonts=https://raw.githubusercontent.com/google/fonts/main/ofl
+  fetch build/fonts/hind.ttf "$fonts/hindsiliguri/HindSiliguri-SemiBold.ttf"
+  fetch build/fonts/space.ttf "$fonts/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+  fetch build/fonts/serif.ttf "$fonts/notoserifbengali/NotoSerifBengali%5Bwdth,wght%5D.ttf"
+  while read -r name photo; do
+    fetch "build/jubayer/photos/$name.jpg" "https://images.unsplash.com/photo-$photo?w=1600&q=85"
+  done < jubayer/photos.txt
+else
+  fetch build/fonts/AnekBangla.ttf \
+    'https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf'
+fi
 
 export NODE_PATH=${NODE_PATH:-$PWD/build/node_modules}
 node -e 'require("playwright")' 2>/dev/null || npm install --prefix build --no-audit --no-fund playwright@1.49

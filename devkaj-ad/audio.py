@@ -83,10 +83,10 @@ def effects(length, peak):
                 47.52, 50.01, 50.22, 50.43, 63.63, 64.04, 64.45)
         chimes = (7.68, 11.7, 15.12, 24.79, 44.77, 46.72, 56.92, 68.36)
     if JUBAYER:
-        sweeps = (2.88, 6.05, 10.63, 13.31, 15.18, 17.07, 19.41, 21.99, 23.71, 28.2)
-        taps = (.12, .58, 1.08, 4.58, 6.31, 6.69, 7.07, 9.01, 11.81, 12.77, 14.26,
-                15.33, 15.61, 15.89, 17.53, 17.98, 18.43, 20.61, 24.62, 25.2, 25.85, 26.67, 31.97)
-        chimes = (3.31, 13.96, 19.61, 26.98, 29.78, 33.48)
+        sweeps = (2.56, 6.03, 10.59, 13.67, 19.81, 21.85, 23.88, 25.47, 28.28)
+        taps = (1.98, 2.81, 3.21, 3.63, 7.76, 12.27, 16.14, 17.01, 19.45, 19.54, 19.61,
+                20.35, 20.63, 24.75, 26.68, 27, 27.39)
+        chimes = (7.84, 13.55, 27.46, 31.13)
     for at in sweeps:
         time = np.arange(round(.64 * SR)) / SR
         noise = random.normal(size=len(time))
@@ -118,22 +118,44 @@ def percussion(track, start, beat):
         add(track, round((start + (position + .5) * beat) * SR), .05 * hat)
 
 
+def development_score(length):
+    track = np.zeros(length)
+    beat = .55
+    harmony = [(35, 54, 57, 61, 62), (31, 50, 54, 57, 59), (38, 52, 54, 57, 61), (33, 52, 56, 59, 61)]
+    for bar in range(15):
+        start = bar * 4 * beat
+        bass, *chord = harmony[bar % 4]
+        for index, note in enumerate(chord):
+            pad = key(note, 1.36)
+            pad *= 1 - np.exp(-np.arange(len(pad)) / (.11 * SR))
+            add(track, round((start + index * .048) * SR), pad * .28)
+        for position in (0, 1.75, 3):
+            add(track, round((start + position * beat) * SR), key(bass, .28) * .53)
+        if 1 <= bar < 13:
+            percussion(track, start, beat)
+        if 2 <= bar < 13:
+            for index, position in enumerate((0, .75, 1.5, 2.5, 3.25)):
+                tone = key(chord[(bar + index) % 4] + 12, .13)
+                for repeat in range(3):
+                    add(track, round((start + (position + repeat * .75) * beat) * SR), tone * .17 * .36 ** repeat)
+    return fade(track, 2.7)
+
+
 def score(length):
+    if JUBAYER:
+        return development_score(length)
     track = np.zeros(length)
     beat = .54 if STUDIO else .57
     chords = [(38, 57, 61, 66), (35, 54, 57, 62), (31, 54, 59, 62), (33, 52, 59, 61)]
-    if JUBAYER:
-        beat = .5
-        chords = [(36, 55, 59, 64), (40, 55, 59, 62), (33, 52, 55, 60), (29, 52, 57, 60)]
     for bar, start in enumerate(np.arange(0, DURATION - 1, beat * 4)):
         bass, *chord = chords[bar % len(chords)]
         for note in chord:
             add(track, round(start * SR), .31 * key(note, .89))
         for position in (0, 2.5):
             add(track, round((start + position * beat) * SR), .61 * key(bass, .32))
-        if (STUDIO and start < 56) or (JUBAYER and start < 32):
+        if STUDIO and start < 56:
             percussion(track, start, beat)
-        if 17 < start < 52 or (STUDIO and 6 < start < 63) or (JUBAYER and 2 <= start < 16):
+        if 17 < start < 52 or (STUDIO and 6 < start < 63):
             for index, position in enumerate((.5, 1.5, 3)):
                 add(track, round((start + position * beat) * SR), .24 * key(chord[index] + 12, .14))
     return fade(track, 2.2)

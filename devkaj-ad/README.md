@@ -11,10 +11,13 @@ Both use the same illustration, timed captions, voice and synthesized effects.
 
 Run `JUBAYER=1 ./build.sh DevKaj-Jubayer.mp3` to render the 35-second spot in
 `build/jubayer/`. Open `jubayer.html?t=13.5` after building to preview the
-website reveal. The `jubayer/screens.js` illustrations use sample data.
-`jubayer/story.js` draws the scenes, transitions and caption phrases from
-the supplied SRT, with pauses adjusted to the recording. The final screen
-holds the website address briefly after the voice ends.
+website reveal. The independent `jubayer/film.js` canvas uses Hind Siliguri,
+Noto Serif Bengali and Space Grotesk from Google Fonts, and the Unsplash
+photos listed in `jubayer/photos.txt`. The build caches these in `build/`.
+`jubayer/screens.js` depicts a fictional interior studio's review app,
+schedule, responsive website and booking flow. `jubayer/story.js` stages
+them against the supplied SRT with condensed Bengali titles, not verbatim
+subtitles. The buttons and pointer are rendered artwork, not live controls.
 
 ## Video production showcase
 
