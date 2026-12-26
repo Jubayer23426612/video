@@ -1,67 +1,48 @@
-# devkaj-ad
+# DevKaj motion ad
 
-A 56-second vertical (1080×1920, 30 fps) Bangla video ad for
-[DevKaj](https://devkaj.com/), built from code. Whoever runs DevKaj's ads uses it
-to render the YouTube, Facebook and TikTok upload, and to re-cut it when the
-script, footage or phone number changes.
+The ad editor renders a 56-second vertical Bangla video (1080×1920 at 30 fps)
+with `./build.sh voice-v2.mp3`. Supply the recording separately. The build needs
+Node 18+, npm, curl, FFmpeg, Python 3 with NumPy and Chromium's system libraries.
+It fetches Anek Bangla (SIL Open Font License), installs Playwright and Chromium,
+then writes `build/devkaj-ad-music.mp4` and `build/devkaj-ad-nomusic.mp4`.
+Both use the same illustration, timed captions, voice and synthesized effects.
 
-## Build
+## Custom software and websites
 
-```sh
-./build.sh voice.mp3
-```
+Run `JUBAYER=1 ./build.sh DevKaj-Jubayer.mp3` to render the 35-second spot in
+`build/jubayer/`. Open `jubayer.html?t=13.5` after building to preview the
+website reveal. The independent `jubayer/film.js` canvas uses Hind Siliguri,
+Noto Serif Bengali and Space Grotesk from Google Fonts, and the Unsplash
+photos listed in `jubayer/photos.txt`. The build caches these in `build/`.
+`jubayer/screens.js` depicts a fictional interior studio's review app,
+schedule, responsive website and booking flow. `jubayer/story.js` stages
+them against the supplied SRT with condensed Bengali titles, not verbatim
+subtitles. The buttons and pointer are rendered artwork, not live controls.
 
-Needs ffmpeg, Node 18+, Python 3 with numpy, and Chromium's system libraries. The
-script downloads the stock clips, sound effects, music and the Anek Bangla font,
-renders every frame and mixes the sound. It writes two files to `build/`:
+## Video production showcase
 
-- `devkaj-ad-music.mp4`: voiceover, sound effects and music.
-- `devkaj-ad-nomusic.mp4`: the same without the music bed.
+For the separate 70-second studio spot use `STUDIO=1 ./build.sh "voice (1).mp3"`.
+Both MP4s go in `build/studio/`, separate from the software ad. Preview one
+frame with `studio.html?t=19.8` or prefix the stills command with `STUDIO=1`.
+In `studio/`, `objects.js` draws the sample products, `campaign.js` composes
+their promos and `edit.js` illustrates the production process and WhatsApp CTA.
+`player.js` holds the scene cuts, transitions and short phrases from the SRT.
+The ads share drawing helpers, brand assets, the renderer and audio mixer.
 
-The voiceover is not in the repository.
+After building, open `ad.html?t=28` or run
+`NODE_PATH=build/node_modules node render.js 0 12.5 28 41` for stills in `build/stills`.
+The page previews one frame, not audio playback. Reload after edits.
 
-## Preview
+## Editing
 
-After one build, open `ad.html?t=12.5` to see that second, or render stills:
-
-```sh
-NODE_PATH=build/node_modules node render.js 0 12.5 40.9   # into build/stills/
-```
-
-## Files
-
-| File | Holds | Key names |
-| --- | --- | --- |
-| `captions.js` | Spoken words and their times | `CUES`, `chunks` |
-| `scenes.js` | Storyboard: clips, scenes, transitions, sound and flash times | `CLIPS`, `SCENES`, `SFX`, `FLASHES`, `DURATION` |
-| `player.js` | Draws any instant of the ad | `seek(t)`, `animate`, `transitions`, `caption` |
-| `ad.html`, `ad.css` | Page and styling | |
-| `render.js` | Cuts clips into frames, screenshots the page | `extract`, `shoot` |
-| `audio.py` | Voice processing, effect and music levels, loudness | `EFFECTS`, `MUSIC_DB`, `DUCK_DB`, `effects`, `master` |
-| `logo.svg`, `mark.svg` | DevKaj logo and mark | |
-
-`seek(t)` sets every style from `t` alone, with no timers or CSS animations, so
-frames can be rendered in any order. Keep new motion the same way.
-
-## Changing the ad
-
-- **Footage:** edit `CLIPS` (Mixkit video id, start second, horizontal focus,
-  shape, optional vertical focus), then delete `build/frames.js` before rendering
-  stills. Do the same after making a scene longer. **Check the clip's page for the
-  Free licence first:** Mixkit marks many clips "Restricted", which bars ads.
-- **On-screen text or layout:** edit the scene in `SCENES`.
-- **Sound:** `EFFECTS`, `MUSIC_DB` and `DUCK_DB` in `audio.py` set the levels;
-  `SFX` in `scenes.js` sets when effects hit. Whooshes follow the `whip`, `push`
-  and `wipe` transitions.
-- **New voiceover:** retime `CUES`, then each scene's `from` and `data-*` times,
-  `FLASHES`, `SFX` and `DURATION`.
-
-## Licences
-
-Footage, sound effects and music are from [Mixkit](https://mixkit.co/license/),
-under its free [video](https://mixkit.co/license/modal/videoFree/),
-[sound effects](https://mixkit.co/license/modal/sfxFree/) and
-[music](https://mixkit.co/license/modal/musicFree/) licences. All three allow
-online ads; the music licence excludes TV and radio. The music is "Close Up" by
-Michael Ramir C. Anek Bangla is under the SIL Open Font License. Dashboard figures
-and names are sample data.
+- `player.js` exposes `window.ready` and `seek(seconds)` for `render.js`. The
+  scene list controls the transition starts; motion must depend only on time.
+- `drawing.js` supplies the shared canvas primitives, colors and brand assets.
+  `office.js` draws the executive and skyline. `product.js` animates the sample
+  dashboard, automation steps, connected branches and devices.
+- `scenes.js` stages those elements and draws the CTA from `phoneNumber`.
+  Update `captions.js` and the recording when changing the number.
+- `audio.py` generates the score, sweeps, taps and chimes. Set levels with
+  `MUSIC_DB`, `SWEEP_DB`, `TAP_DB` and `CHIME_DB`; `DUCK_DB` attenuates them
+  under speech. After retiming scenes adjust `effects()` and the caption cues.
+  For a different runtime update `duration` in `render.js` and `DURATION` in `audio.py`.
