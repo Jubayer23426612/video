@@ -33,10 +33,10 @@ function newOrder(time) {
     bn('নতুন অর্ডার', 34, 134, 48);
     latin('DK–047', 505, 129, 30, white, 'right');
     sheet(24, 182, 492, 137);
-    bn('মেসার্স রূপালী স্টোর', 48, 241, 36, navy);
+    bn('রূপালী ফ্যাশন', 48, 241, 36, navy);
     bn('মিরপুর, ঢাকা', 48, 286, 28, steel);
     bn('পণ্যের তালিকা', 31, 394, 34, navy);
-    const products = [['মিনিকেট চাল', '৫০ কেজি', 2, 'goods'], ['সয়াবিন তেল', '৫ লিটার', count, 'food']];
+    const products = [['লোফার', 'জোড়া', 2, 'loafers'], ['পোলো শার্ট', 'পিস', count, 'apparel']];
     products.forEach(([name, unit, quantity, image], index) => {
       const top = 424 + index * 143;
       rect(24, top, 492, 131, white, 20);
@@ -97,7 +97,7 @@ function overview(time) {
   bars(time, 48, 462, 433, 237);
   rect(525, 334, 409, 410, white, 16);
   bn('আজকের অর্ডার', 550, 405, 39, navy);
-  ['রূপালী স্টোর', 'জনতা ট্রেডার্স', 'মেঘনা স্টোর'].forEach((value, index) => {
+  ['রূপালী ফ্যাশন', 'জনতা ট্রেডার্স', 'মেঘনা পোলট্রি'].forEach((value, index) => {
     const top = 493 + index * 89;
     line(554, top - 54, 908, top - 54, '#dce6f1');
     bn(value, 550, top, 29, navy, 218);
@@ -111,14 +111,14 @@ function website(time) {
     rect(0, 0, 960, 61, '#d8e2ed');
     for (let index = 0; index < 3; index++) dot(32 + index * 27, 31, 8, steel);
     rect(197, 13, 578, 35, white, 10);
-    bn('জনতা ট্রেডার্স', 38, 141, 47, navy);
+    bn('রূপালী ফ্যাশন', 38, 141, 47, navy);
     bn('পণ্যসমূহ      যোগাযোগ', 921, 137, 29, steel, 458, 'right');
-    photo('market', 0, 183, 960, 412, 1.03 + .085 * time);
+    photo('menswear', 0, 183, 960, 412, 1.03 + .085 * time);
     rect(0, 183, 960, 412, gradient(0, 0, 920, 0, '#030f24f2', '#07163314'));
-    bn('পাইকারি দরে', 45, 312, 70);
-    bn('তাজা সবজি', 45, 403, 72, gold);
+    bn('পোশাক ও জুতা', 45, 312, 70);
+    bn('পাইকারি দরে', 45, 403, 72, gold);
     rect(46, 455, 261, 78, gold, 11);
     bn('অর্ডার করুন', 74, 507, 36, navy);
-    ['farm', 'market', 'food'].forEach((name, index) => photo(name, 29 + index * 306, 623, 285, 180));
+    ['loafers', 'apparel', 'leather'].forEach((name, index) => photo(name, 29 + index * 306, 623, 285, 180));
   });
 }

@@ -21,8 +21,8 @@ async function shoot(times, dir, name) {
     await page.goto(`file://${local(`${pageName}.html`)}`);
     await page.evaluate(() => window.ready);
     for (let i; (i = next++) < times.length;) {
-      const data = await page.evaluate(time => {
-        window.seek(time);
+      const data = await page.evaluate(async time => {
+        await window.seek(time);
         return document.querySelector('canvas').toDataURL('image/jpeg', .96).split(',')[1];
       }, times[i]);
       fs.writeFileSync(path.join(dir, name(times[i], i)), Buffer.from(data, 'base64'));

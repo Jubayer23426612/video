@@ -1,30 +1,30 @@
 function opening(time) {
-  const shot = time < .78 ? 'aisle' : time < 1.49 ? 'lift' : 'truck';
-  cinema(shot, time, shot === 'lift' ? .48 : .5, 1.17 - .15 * ease(time, 0, .8));
-  rect(0, 0, 1080, 1920, gradient(0, 100, 0, 1420, '#04172cd9', '#07193370', '#04172c00'));
+  const shots = [[0, 'menswear', .67], [.59, 'showroom', .49], [1.13, 'loafers', .52], [1.66, 'overhead', .43], [2.4, 'stock', .54]];
+  const [at, shot, focus] = shots.findLast(([start]) => start <= time);
+  cinema(shot, time - at, focus, 1.01);
+  if (time >= 2.4) {
+    const split = ease(time, 2.4, .3);
+    clip(0, 0, 1080, 1002 * split, 0, () => photo('overhead', 0, 0, 1080, 1040, 1.19 - .15 * split));
+    rect(0, 1002 * split, 1080, 6, gold);
+  }
+  rect(0, 920, 1080, 1000, gradient(0, 920, 0, 1615, '#06142900', '#041224df'));
   brand(68, 113, 242);
-  tape(750, 137, 248, gold, time * 200);
-  rise(time + .5, 'প্রতিদিন', 540, 399, 117, white, 910, 'center');
-  pose(540, 654, 1 + .044 * Math.exp(-time * 5), 0, () => {
-    bn('লাখ টাকার', 0, 0, 211, gold, 908, 'center', 925);
+  pose(72, 1220 - ease(time, 0, 1.04) * 85, 1, 0, () => {
+    bn('প্রতিদিন', 0, 0, 95, white);
+    bn('লাখ টাকার', 0, 200, 176, gold, 924, 'left', 900);
+    rise(time - .79, 'পণ্য কেনাবেচা', 0, 357, 117, white);
   });
-  rise(time + .24, 'পণ্য কেনাবেচা', 540, 824, 132, white, 960, 'center');
-  pose(-80, 1650, 1, -.095, () => {
-    rect(0, 0, 1400, 450, navy);
-    tape(0, 0, 1400, gold, time * 390);
-    for (let index = -2; index <= 4; index++) {
-      const left = index * 370 + time * 243 % 370;
-      parcel(300, left, -300, (index + Math.floor(time * 243 / 370)) % 2);
-    }
-  });
+  rect(76, 1608, 919, 8, '#ffffff40', 4);
+  rect(76, 1608, 919 * clamp(time / 2.82), 8, gold, 4);
 }
 
 function questions(time) {
   const index = time < 3.69 ? 0 : time < 5.58 ? 1 : 2;
   const local = time - [0, 3.69, 5.58][index];
-  const [name, text, key] = [['stock', 'গুদামে কত টাকার', 'পণ্য আছে?'], ['market', 'বাজারে কত টাকা', 'পাওনা?'],
-    ['audit', 'আজকের প্রকৃত', 'লাভ কত?']][index];
-  cinema(name, local, .46, 1.14 - .1 * ease(local, 0, 1.21));
+  const [text, key] = [['গুদামে কত টাকার', 'পণ্য আছে?'], ['বাজারে কত টাকা', 'পাওনা?'], ['আজকের প্রকৃত', 'লাভ কত?']][index];
+  const [at, name, focus] = [[0, 'stock', .57], [1.3, 'aisle', .5], [2.5, 'lift', .5], [3.69, 'leather', .57],
+    [4.6, 'apparel', .65], [5.58, 'audit', .5], [6.72, 'meeting', .53], [7.81, 'stock', .49]].findLast(([start]) => start <= time);
+  cinema(name, time - at, focus);
   badge(`0${index + 1}   /   03`, 72, 163);
   if (index === 0) {
     const scan = 336 + smooth(local, .08, 2.85) * 557;
@@ -39,7 +39,7 @@ function questions(time) {
       }, ease(scan, top - 40, 140));
     }
   } else if (index === 1) {
-    ['রূপালী স্টোর', 'মেঘনা স্টোর', 'জনতা ট্রেডার্স'].forEach((shop, row) => {
+    ['রূপালী ফ্যাশন', 'মেঘনা পোলট্রি', 'জনতা ট্রেডার্স'].forEach((shop, row) => {
       const fly = ease(local, .16 * row, .45);
       pose(94 + (1 - fly) * 481, 396 + row * 174, 1, -.035, () => {
         sheet(0, 0, 873, 141);
@@ -47,10 +47,16 @@ function questions(time) {
         bn(['৳৮,৫০০', '৳১২,৭০০', '৳২৩,৫০০'][row], 827, 89, 53, blue, 326, 'right');
       }, fly);
     });
-  } else {
+  } else if (local <= 2.23) {
     sheet(88, 368, 894, 561, '#071d3bf2');
     bn('বিক্রি ও খরচ', 137, 486, 57);
     bars(local, 134, 545, 793, 302, true);
+  } else {
+    const amount = ease(local, 2.23, .5);
+    pose(540, 710, .4 + amount * .6, -.22 * (1 - amount), () => {
+      dot(0, 0, 241, '#071d3bdd');
+      latin('?', 0, 129, 397, gold, 'center');
+    }, amount);
   }
   const last = local > 2.23 && index === 2;
   rise(last ? local - 2.23 : local, last ? 'এখনই কি' : text, 70, 1260, 118, white);
@@ -69,16 +75,32 @@ function industry(time, name, first, second, section, focus) {
   });
 }
 
-function montage(time) {
-  if (time < 1.47) return industry(time, 'port', 'প্রতিদিন', 'পণ্য সরবরাহ', 'SUPPLY', .6);
-  industry(time - 1.47, 'loading', 'আড়ত থেকে', 'দোকানে দোকানে', 'DELIVERY', .52);
+function distribution(time) {
+  if (time < 1.09) return industry(time, 'dhaka', 'ঢাকার', 'বড় মোকাম থেকে', 'DHAKA', .55);
+  if (time < 3.13) return routes(time - .74);
+  if (time < 4.31) {
+    const travel = time - 3.13;
+    photo(images.motion ? 'motion' : 'yard', 0, -445, 1080, 1920, 1.02, .59 - travel * .31);
+    rect(0, 806, 1080, 1114, gradient(0, 806, 0, 1460, '#08183000', navy));
+    rise(travel, 'আড়ত থেকে', 74, 1333, 121, white);
+    rise(travel - .09, 'শহরের পথে', 74, 1524, 154, gold);
+    return;
+  }
+  if (time < 5.48) return industry(time - 4.31, 'mall', 'শহরের', 'পাইকারি বাজারে', 'DHAKA', .49);
+  if (time < 6.54) return industry(time - 5.48, 'fashion', 'শহরের', 'পাইকারি বাজারে', 'WHOLESALE', .69);
+  if (time < 7.62) return industry(time - 6.54, 'stock', 'প্রতিদিন', 'পণ্য সরবরাহ', 'PACKING', .5);
+  if (time < 8.65) return industry(time - 7.62, 'port', 'পণ্য সরবরাহ', 'দেশজুড়ে', 'DISTRIBUTION', .55);
+  industry(time - 8.65, 'aisle', 'আড়ত থেকে', 'দোকানে দোকানে', 'DELIVERY', .63);
 }
 
 function traders(time) {
-  const rows = [[0, 'farm', 'কৃষিপণ্যের', 'আড়তদার', '01   /   AGRICULTURE', .55],
-    [2.12, 'food', 'খাদ্যপণ্যের', 'ডিস্ট্রিবিউটর', '02   /   FOOD', .42],
-    [3.91, 'build', 'নির্মাণসামগ্রীর', 'ডিলার', '03   /   CONSTRUCTION', .47],
-    [5.49, 'goods', 'যেকোনো পণ্যের', 'পাইকারি ব্যবসায়ী', '04   /   WHOLESALE', .45]];
+  const rows = [[0, 'goods', 'কৃষিপণ্যের', 'আড়তদার', 'AGRICULTURE', .55],
+    [1.14, 'goods', 'চাল ও শস্য', 'পাইকারি সরবরাহ', 'WHOLESALE', .51],
+    [2.12, 'chicken', 'পোলট্রি', 'ডিলার', 'POULTRY', .49],
+    [3.91, 'build', 'নির্মাণসামগ্রীর', 'ডিলার', 'CONSTRUCTION', .47],
+    [5.49, 'showroom', 'পোশাকের', 'শোরুম', 'APPAREL', .48],
+    [6.54, 'footwear', 'জুতার', 'ডিলার', 'FOOTWEAR', .6],
+    [7.46, 'fabric', 'পাইকারি', 'ব্যবসায়ী', 'TEXTILES', .56]];
   const [start, ...args] = rows.findLast(([at]) => time >= at);
   industry(time - start, ...args);
 }
@@ -88,8 +110,11 @@ function reveal(time) {
   const open = smooth(time, 2.43, 1.06);
   for (let index = 0; index < 3; index++) {
     const left = 63 + index * 322;
+    const flip = smooth(time, .75 + index * .28, .62);
     const top = 261 + 77 * Math.sin(index + time * 1.56) - 1100 * open;
-    clip(left, top, 307, 739, 28, () => photo(['farm', 'pack', 'truck'][index], left, top, 307, 739, 1.11, .48));
+    const name = (flip < .5 ? ['apparel', 'chicken', 'loafers'] : ['showroom', 'overhead', 'sneakers'])[index];
+    const width = Math.max(2, 307 * Math.abs(Math.cos(Math.PI * flip)));
+    clip(left + (307 - width) / 2, top, width, 739, 28, () => photo(name, left, top, 307, 739, 1.11, .48));
   }
   pose(0, -630 * open, 1, 0, () => {
     rise(time, 'ব্যবসা পরিচালনা', 540, 1250, 116, white, 944, 'center');
@@ -102,9 +127,9 @@ function reveal(time) {
 }
 
 function process(time) {
-  const steps = [[0, 'pack', 'মাল কেনা', 'ক্রয় নিবন্ধন'], [.93, 'aisle', 'গুদামে জমা', 'মজুত আপডেট'],
-    [1.98, 'food', 'দোকানভিত্তিক অর্ডার', 'রূপালী স্টোর'], [3.41, 'van', 'ডেলিভারি', 'পণ্য পৌঁছেছে'],
-    [4.32, 'market', 'বাকি আদায়', 'টাকা জমা হয়েছে'], [5.38, 'audit', 'লাভ–ক্ষতির হিসাব', 'নিট লাভ  ৳১৮,৫০০']];
+  const steps = [[0, 'leather', 'মাল কেনা', 'ক্রয় নিবন্ধন'], [.93, 'aisle', 'গুদামে জমা', 'মজুত আপডেট'],
+    [1.98, 'menswear', 'দোকানভিত্তিক অর্ডার', 'রূপালী ফ্যাশন'], [3.41, 'store', 'ডেলিভারি', 'পণ্য পৌঁছেছে'],
+    [4.32, 'payment', 'বাকি আদায়', 'টাকা জমা হয়েছে'], [5.38, 'audit', 'লাভ–ক্ষতির হিসাব', 'নিট লাভ  ৳১৮,৫০০']];
   const index = steps.findLastIndex(([start]) => start <= time);
   const [start, photoName, head, message] = steps[index];
   const amount = ease(time, start, .39);
@@ -126,7 +151,8 @@ function oneSystem(time) {
   slate(time, blue);
   rise(time, 'সব হিসাব', 540, 310, 118, white, 930, 'center');
   rise(time - .2, 'এক সিস্টেমে', 540, 478, 142, gold, 934, 'center');
-  pose(540, 1074 + 413 * (1 - ease(time, 0, .62)), .977, -.09 + .09 * ease(time, 0, 1.5), () => {
+  const zoom = smooth(time, 1.21, .53) - smooth(time, 2.07, .63);
+  pose(540 - 76 * zoom, 1074 + 413 * (1 - ease(time, 0, .62)) + 15 * zoom, .977 + .17 * zoom, -.09 + .09 * ease(time, 0, 1.5), () => {
     pose(-480, -389, 1, 0, () => overview(time));
   });
   tape(75, 1655, 930, gold, time * 90);
@@ -141,8 +167,9 @@ function mobile(time) {
   const text = report ? white : navy;
   rise(local, report ? 'যেখানেই থাকুন' : 'মাঠ থেকেই', 540, 262, 100, text, 910, 'center');
   rise(local - .11, report ? 'হিসাব দেখুন' : 'মোবাইলে অর্ডার', 540, 421, 130, report ? gold : navy, 947, 'center');
-  const scale = 1.01 + .036 * Math.sin(local * 1.89);
-  pose(540, 1116 + 399 * (1 - ease(time, 0, .66)), scale, -.11 + .15 * ease(time, 0, 2) - phase * .07, () => {
+  const detail = smooth(local, .57, .49) - smooth(local, 1.57, .5);
+  const scale = 1.01 + .036 * Math.sin(local * 1.89) + .12 * detail;
+  pose(540, 1116 + 399 * (1 - ease(time, 0, .66)) + 28 * detail, scale, -.11 + .15 * ease(time, 0, 2) - phase * .07, () => {
     ctx.scale(1 - .994 * Math.sin(Math.PI * phase), 1);
     ctx.translate(-270, -540);
     if (report) mobileReport(local);
@@ -155,13 +182,14 @@ function mobile(time) {
       dot(93, 96, 57, '#0a8966');
       tick(93, 96, 30, white);
       bn('নতুন অর্ডার এসেছে', 187, 83, 45, navy);
-      bn('রূপালী স্টোর  •  ৳১০,৫০০', 187, 143, 38, steel);
+      bn('রূপালী ফ্যাশন  •  ৳১০,৫০০', 187, 143, 38, steel);
     }, arrived * (1 - smooth(local, 3.28, .56)));
   }
 }
 
 function services(time) {
-  if (time < 2.16) return industry(time, 'audit', 'আপনার ব্যবসা', 'আপনার নিয়মে', 'DEVKAJ', .54);
+  if (time < 1.05) return industry(time, 'meeting', 'আপনার ব্যবসা', 'আপনার নিয়মে', 'DEVKAJ', .54);
+  if (time < 2.16) return industry(time - 1.05, 'store', 'আপনার জন্য', 'আলাদা সমাধান', 'DEVKAJ', .57);
   const mode = time < 3.96 ? 0 : time < 4.91 ? 1 : 2;
   const local = time - [2.16, 3.96, 4.91][mode];
   slate(time);
@@ -177,7 +205,8 @@ function services(time) {
 }
 
 function growth(time) {
-  cinema('yard', time, .63);
+  const [start, scene] = [[0, 'dhaka'], [.9, 'overhead'], [1.86, 'fashion'], [2.99, 'leather'], [4, 'yard']].findLast(([at]) => at <= time);
+  cinema(scene, time - start, .57);
   rect(0, 0, 1080, 1920, '#0518309c');
   const shift = smooth(time, 1.47, .84);
   pose(0, -shift * 202, 1, 0, () => {
@@ -190,7 +219,11 @@ function growth(time) {
 }
 
 function closeFilm(time) {
-  slate(time, '#0e4396');
+  if (time < 2.31) {
+    cinema(time < 1.22 ? 'apparel' : 'menswear', time % 1.22);
+    rect(0, 0, 1080, 1920, '#0818309e');
+  }
+  layer(() => slate(time, '#0e4396'), smooth(time, 1.78, .53));
   const show = ease(time, 2.18, .66);
   for (let index = 0; index < 6; index++) {
     const offset = index * 87;
@@ -207,31 +240,51 @@ function closeFilm(time) {
     line(256, -53, 372, -53, navy, 15);
     line(364, -53, 364, 60, navy, 15);
   }, show);
-  for (let index = -1; index <= 5; index++) {
-    const size = 301 + (index % 3) * 33;
-    parcel(size, -210 + index * 313 + time * 29, 1888 - size * .75 + 19 * Math.sin(time + index), index % 2);
-  }
+  const reveal = smooth(time, 2.4, .7);
+  pose(0, 330 * (1 - reveal), 1, 0, () => {
+    for (let index = -1; index <= 5; index++) {
+      const size = 301 + (index % 3) * 33;
+      parcel(size, -210 + index * 313 + time * 29, 1888 - size * .75 + 19 * Math.sin(time + index), index % 2);
+    }
+  });
 }
 
-const timeline = [[0, opening], [2.82, questions], [12.19, routes], [18.73, montage], [22.09, traders],
+const timeline = [[0, opening], [2.82, questions], [12.19, distribution], [22.09, traders],
   [30.6, reveal], [35.29, process], [41.98, oneSystem], [44.87, mobile], [52.78, services],
   [59.5, growth], [64.59, closeFilm]];
 
-window.seek = time => {
+window.seek = async time => {
+  const frame = Math.round(time * 30);
+  images.motion = null;
+  if (inserts.some(([first, stop]) => first <= frame && frame < stop)) {
+    const image = new Image();
+    image.src = `build/supply/footage/${String(frame).padStart(4, '0')}.jpg`;
+    await image.decode();
+    images.motion = image;
+  }
   const [start, draw] = timeline.findLast(([at]) => at <= time);
   draw(time - start);
-  for (const [cut] of timeline) {
-    if (!cut) continue;
-    if (Math.abs(cut - time) > .168) continue;
-    const offset = (time - cut) * 9300;
-    pose(offset - 28, -198, 1, .12, () => {
-      rect(0, 0, 1120, 2270, gold);
-      rect(862, 0, 315, 2270, blue);
-      rect(1095, 0, 336, 2270, navy);
-    });
+  const wipes = [2.82, 6.51, 8.4, 10.63, 12.19, 13.28, 15.32, 18.73, 22.09, 24.21, 26, 27.58,
+    30.6, 35.29, 37.27, 38.7, 40.67, 41.98, 44.87, 52.78, 54.94, 57.69, 59.5, 64.59];
+  for (const [index, cut] of wipes.entries()) {
+    if (Math.abs(cut - time) > .14) continue;
+    const ratio = smooth(time, cut - .14, .28);
+    if (index % 3 === 0) {
+      pose(-320 + ratio * 1910, -200, 1, .14, () => {
+        rect(-110, 0, 146, 2300, gold);
+        rect(36, 0, 41, 2300, white);
+      });
+    } else if (index % 3 === 1) {
+      const amount = 1 - Math.abs(2 * ratio - 1);
+      rect(0, 0, 1080, 963 * amount, navy);
+      rect(0, 1920 - 963 * amount, 1080, 963 * amount, navy);
+      rect(0, 963 * amount, 1080, 10, gold);
+    } else {
+      layer(() => rect(0, 0, 1080, 1920, '#ffebc5'), .36 * Math.sin(Math.PI * ratio));
+    }
   }
 };
 
 window.ready = preload('supply', photos, ['Bengali', 'Narrow']).then(() => {
-  window.seek(Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0));
+  return window.seek(Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0));
 });

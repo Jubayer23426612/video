@@ -11,12 +11,20 @@ fetch() { [ -s "$1" ] || { curl -fsSL -o "$1.part" "$2" && mv "$1.part" "$1"; };
 
 fonts=https://raw.githubusercontent.com/google/fonts/main/ofl
 if [[ ${SUPPLY:-0} = 1 ]]; then
-  mkdir -p build/supply/photos
+  mkdir -p build/supply/{photos,footage}
   fetch build/fonts/bengali.ttf "$fonts/notosansbengali/NotoSansBengali%5Bwdth,wght%5D.ttf"
   fetch build/fonts/condensed.ttf "$fonts/barlowcondensed/BarlowCondensed-Bold.ttf"
   while read -r name photo; do
-    fetch "build/supply/photos/$name.jpg" "https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1600"
+    if [[ $photo == */* ]]; then
+      url="https://upload.wikimedia.org/wikipedia/commons/$photo"
+    else
+      url="https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1800"
+    fi
+    fetch "build/supply/photos/$name.jpg" "$url"
   done < supply/photos.txt
+  for clip in $(cut -d ' ' -f 3 supply/footage.txt | sort -u); do
+    fetch "build/supply/footage/$clip.mp4" "https://assets.mixkit.co/videos/$clip/$clip-720.mp4"
+  done
   fetch build/supply/countries.json 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
   python3 supply/prepare.py
 elif [[ ${JUBAYER:-0} = 1 ]]; then

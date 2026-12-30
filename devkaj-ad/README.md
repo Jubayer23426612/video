@@ -16,10 +16,14 @@ the cuts, `supply/graphics.js` draws the parcels, charts and animated routes,
 and `supply/ledger.js` draws the fictional order, owner report and website.
 The buttons are illustrations. Open `supply.html?t=46.7` after building
 or use `SUPPLY=1 NODE_PATH=build/node_modules node render.js 14 43 50`.
-The MP4s and stills are in `build/supply/`. This build caches Pexels images
-by ID from `supply/photos.txt`, Natural Earth's 1:50m country outlines and
-the Noto Sans Bengali and Barlow Condensed fonts from Google Fonts.
-`supply/prepare.py` selects Bangladesh for the offline canvas. `frame.js`
+The MP4s and stills are in `build/supply/`. `supply/photos.txt` lists Pexels
+photo IDs and Wikimedia Commons paths (Motijheel by AshiqJB007 and Bashundhara
+City by Wiki_Ruhan, CC0; poultry house by USDA, public domain). The build also
+caches Natural Earth's 1:50m outline and Noto Sans Bengali and Barlow Condensed.
+Each line of `supply/footage.txt` sets timeline start, exclusive end, Mixkit
+Free clip ID and source offset in seconds. `supply/prepare.py` extracts the
+inserts at 30 fps. Rebuild before previewing after asset or timing changes.
+The renderer awaits `window.seek(seconds)` to decode the right frame. `frame.js`
 provides canvas and image-loading helpers shared with the Jubayer film.
 
 ## Custom software and websites

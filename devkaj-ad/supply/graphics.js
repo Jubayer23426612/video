@@ -35,8 +35,10 @@ function badge(text, left, top, color = gold, ink = navy) {
 }
 
 function cinema(name, time, focus = .5, zoom = 1.04) {
-  photo(name, 0, 0, 1080, 1920, zoom + time * .039, focus);
-  rect(0, 0, 1080, 1920, gradient(0, 0, 0, 1830, '#061429a8', '#06142911', '#06142930', '#051428e8', navy));
+  const entrance = 1 - ease(time, 0, .46);
+  photo(images.motion ? 'motion' : name, 0, 0, 1080, 1920, zoom + time * .04 + .125 * entrance,
+    clamp(focus + .065 * entrance - .03 * time));
+  rect(0, 0, 1080, 1920, gradient(0, 0, 0, 1840, '#06142985', '#06142904', '#0614291a', '#051428df', navy));
 }
 
 function parcel(size, left, top, tone = 0) {
@@ -67,8 +69,6 @@ function parcel(size, left, top, tone = 0) {
 
 function routes(time) {
   slate(time);
-  const reverse = time > 3.12;
-  const move = smooth(time, 2.7, .88);
   const point = (longitude, latitude) => [535 + (longitude - 90.35) * 186, 1024 - (latitude - 23.7) * 200];
   const [hubX, hubY] = point(90.41, 23.81);
   const cities = [[89.25, 25.75, 'রংপুর'], [91.87, 24.9, 'সিলেট'], [89.54, 22.82, 'খুলনা'],
@@ -85,14 +85,14 @@ function routes(time) {
     }
     cities.forEach(([longitude, latitude, city], index) => {
       const [left, top] = point(longitude, latitude);
-      const amount = ease(time, .22 + index * .29, 1.02);
+      const amount = ease(time, .22 + index * .18, .74);
       const flow = (time * .61 + index * .28) % 1;
-      const travel = Math.min(amount, reverse ? 1 - flow : flow);
+      const travel = Math.min(amount, flow);
       const bend = index % 2 ? 77 : -71;
       const coord = ratio => [hubX + (left - hubX) * ratio + bend * Math.sin(Math.PI * ratio), hubY + (top - hubY) * ratio];
       ctx.beginPath();
       for (let step = 0; step <= 64; step++) ctx.lineTo(...coord(amount * step / 64));
-      stroke(reverse ? '#81d9ff' : gold, 5);
+      stroke(gold, 5);
       dot(...coord(travel), 10, white);
       layer(() => {
         dot(left, top, 15, gold);
@@ -107,10 +107,9 @@ function routes(time) {
     rect(hubX - 75, hubY - 122, 150, 77, gold, 12);
     bn('ঢাকা', hubX, hubY - 66, 50, navy, 130, 'center');
   });
-  const age = reverse ? time - 3.12 : time;
-  rise(age, reverse ? 'আড়ত থেকে' : 'ঢাকার মোকাম থেকে', 74, 259, 100, white);
-  rise(age - .12, reverse ? 'শহরের বাজারে' : 'জেলা–উপজেলায়', 74, 397, 118, gold);
-  tape(75, 1684, 930, gold, 85 * time * (1 - move * 2));
+  rise(time, 'ঢাকার মোকাম থেকে', 74, 259, 100, white);
+  rise(time - .12, 'জেলা–উপজেলায়', 74, 397, 118, gold);
+  tape(75, 1684, 930, gold, 85 * time);
 }
 
 function bars(time, left, top, width, height, darkMode = false) {
