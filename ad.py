@@ -13,44 +13,44 @@ from PIL import Image, ImageDraw, ImageFont
 
 ink, sun, white = "#090d23", "#ffdf46", "#ffffff"
 scenes = [
-    (0, "লাখ টাকার কেনাবেচা", "লাভ কত?", "fruits", 11, 0.47),
-    (0.84, "লাখ টাকার কেনাবেচা", "লাভ কত?", "taka", 0.6, 0.42),
-    (1.64, "লাখ টাকার কেনাবেচা", "লাভ কত?", "fruits", 114, 0.61),
-    (2.92, "গুদামে", "কত টাকার মাল?", 4292579, 1, 0.28),
-    (4.6, "গুদামে", "কত টাকার মাল?", 5100049, 6, 0.53),
-    (6.25, "বাজারে", "কত টাকা পাওনা?", "notes", 0.4, 0.51),
+    (0, "লাখ টাকার কেনাবেচা", "লাভ কত?", 4281401, 0.6, 0.54),
+    (0.84, "লাখ টাকার কেনাবেচা", "লাভ কত?", 6169088, 1, 0.45),
+    (1.64, "লাখ টাকার কেনাবেচা", "লাভ কত?", 4292582, 1, 0.5),
+    (2.92, "গুদামে", "কত টাকার মাল?", 4483775, 0, 0.5),
+    (4.6, "গুদামে", "কত টাকার মাল?", 4292581, 1, 0.65),
+    (6.25, "বাজারে", "কত টাকা পাওনা?", 6169095, 2, 0.49),
     (8.55, "আজকের", "প্রকৃত লাভ কত?", 590022, 0, 0.51),
-    (10.45, "এখনই কি", "বলতে পারবেন?", "taka", 4, 0.45),
-    (11.75, "ঢাকার", "বড় মোকাম", "jurain", 0.2, 0.47),
-    (13.84, "জেলা থেকে", "উপজেলার বাজার", "fruits", 174, 0.4),
-    (15.45, "গ্রামাঞ্চলের", "আড়ত", "fruits", 94, 0.55),
-    (17.35, "শহরের", "পাইকারি বাজার", "jurain", 4, 0.78),
-    (19.35, "প্রতিদিন", "পণ্য সরবরাহ", "fruits", 42, 0.51),
+    (10.45, "এখনই কি", "বলতে পারবেন?", 4705, 1, 0.75),
+    (11.75, "বড় মোকাম থেকে", "পণ্য সরবরাহ", 4481326, 0, 0.55),
+    (13.84, "জেলা থেকে", "উপজেলার বাজার", 1005638, 0, 0.5),
+    (15.45, "আড়ত থেকে", "দোকানে", 375897, 0, 0.49),
+    (17.35, "শহরের", "পাইকারি বাজার", 4281404, 0.2, 0.43),
+    (19.35, "প্রতিদিন", "পণ্য সরবরাহ", 4292578, 2, 0.5),
     (20.95, "প্রতিদিন", "পণ্য সরবরাহ", 42137, 1, 0.5),
-    (22.4, "কৃষিপণ্যের", "আড়তদার", "fruits", 134, 0.45),
-    (24.22, "খাদ্যপণ্যের", "ডিস্ট্রিবিউটর", 991, 4, 0.5),
+    (22.4, "কৃষিপণ্যের", "আড়তদার", 264537, 0, 0.5),
+    (24.22, "খাদ্যপণ্যের", "ডিস্ট্রিবিউটর", 264636, 0, 0.3),
     (26.04, "নির্মাণসামগ্রীর", "ডিলার", 1436, 1, 0.28),
-    (27.85, "যেকোনো পণ্যের", "পাইকারি ব্যবসায়ী", "fruits", 26, 0.4),
-    (30.55, "ব্যবসা পরিচালনা", "হোক আরও সহজ", 6169087, 0, 0.5),
-    (33.42, "আপনার পাশে", "DevKaj", 3184465, 0, 0.5),
-    (35.1, "পণ্য কেনা", "ক্রয়ের হিসাব", 993, 1.4, 0.5),
+    (27.85, "যেকোনো পণ্যের", "পাইকারি ব্যবসায়ী", 4281402, 1, 0.45),
+    (30.55, "ব্যবসা পরিচালনা", "হোক আরও সহজ", 6169091, 2, 0.62),
+    (33.42, "আপনার পাশে", "DevKaj", 6169083, 2, 0.43),
+    (35.1, "পণ্য কেনা", "ক্রয়ের হিসাব", 6169094, 1, 0.5),
     (36.24, "গুদামে জমা", "স্টক আপডেট", 5100049, 3, 0.52),
-    (37.4, "দোকানভিত্তিক", "অর্ডার", 6169087, 4, 0.5),
-    (38.68, "পণ্য পৌঁছানো", "ডেলিভারি", 31998, 2, 0.65),
-    (39.61, "পাওনার হিসাব", "বাকি আদায়", "notes", 3, 0.53),
+    (37.4, "দোকানভিত্তিক", "অর্ডার", 6169085, 2, 0.5),
+    (38.68, "পণ্য পৌঁছানো", "ডেলিভারি", 4292580, 1, 0.52),
+    (39.61, "পাওনার হিসাব", "বাকি আদায়", 6169099, 2, 0.5),
     (40.8, "প্রতিদিনের", "লাভ–ক্ষতি", 669615, 0, 0.5),
-    (42.35, "সব হিসাব", "এক সিস্টেমে", 3184292, 0, 0.5),
-    (45, "সেলসম্যানের হাতে", "মোবাইল অ্যাপ", 4805, 1, 0.55),
+    (42.35, "সব হিসাব", "এক সিস্টেমে", 6476589, 0, 0.4),
+    (45, "সেলসম্যানের হাতে", "মোবাইল অ্যাপ", 6169084, 2, 0.83),
     (46.55, "মোবাইল থেকেই", "অর্ডার নিন", 29996, 1, 0.5),
-    (48.2, "যেখানেই থাকুন", "ব্যবসার খবর নিন", 4805, 7, 0.6),
-    (50.5, "এক নজরে", "সর্বশেষ হিসাব", 6476589, 0, 0.42),
-    (52.85, "আপনার ব্যবসা", "আপনার নিয়মে", "fruits", 155, 0.58),
+    (48.2, "যেখানেই থাকুন", "ব্যবসার খবর নিন", 6169093, 1, 0.42),
+    (50.5, "এক নজরে", "সর্বশেষ হিসাব", 6169096, 1, 0.49),
+    (52.85, "আপনার ব্যবসা", "আপনার নিয়মে", 4292582, 7, 0.5),
     (55.16, "প্রয়োজনমতো", "কাস্টম সফটওয়্যার", 41644, 1, 0.42),
     (56.85, "হাতের মুঠোয়", "মোবাইল অ্যাপ", 5082579, 0, 0.5),
     (58.03, "অনলাইনে", "নিজস্ব ওয়েবসাইট", 1730, 5, 0.54),
-    (59.64, "বড় হচ্ছে", "আপনার ব্যবসা", 42137, 7, 0.5),
-    (61.55, "এবার আধুনিক করুন", "হিসাব ও পরিচালনা", 3183150, 0, 0.5),
-    (64.45, "আজই যোগাযোগ করুন", "DevKaj", "fruits", 191, 0.5),
+    (59.64, "বড় হচ্ছে", "আপনার ব্যবসা", 4281403, 2, 0.36),
+    (61.55, "এবার আধুনিক করুন", "হিসাব ও পরিচালনা", 6169090, 2, 0.52),
+    (64.45, "আজই যোগাযোগ করুন", "DevKaj", 4292581, 7, 0.48),
 ]
 
 
@@ -104,9 +104,7 @@ def captions(path):
 
 
 def footage(asset, offset, center, count):
-    video = Path(
-        f"clips/{asset}.webm" if isinstance(asset, str) else f"clips/{asset}.mp4"
-    )
+    video = Path(f"clips/{asset}.mp4")
     if not video.exists():
         with Image.open(video.with_suffix(".jpeg")) as photo:
             photo = photo.convert("RGB")
@@ -151,7 +149,7 @@ def footage(asset, offset, center, count):
         raise RuntimeError(f"Cannot decode {video}")
 
 
-def frame(image, time, elapsed, title, focus, closing, asset):
+def frame(image, time, elapsed, title, focus, closing):
     global draw
     image.paste(ink, (0, 0, 1080, 1350), closing_mask if closing else shade)
     draw = ImageDraw.Draw(image)
@@ -211,14 +209,6 @@ def frame(image, time, elapsed, title, focus, closing, asset):
                 )
         box(65, 1090, 950, 3, "#55596b")
         box(65, 1090, 950 * time / 69.52, 4, accent)
-    if isinstance(asset, str):
-        credit = {
-            "fruits": "Azimronnie · CC BY-SA 4.0",
-            "jurain": "Yahya · CC BY 4.0",
-            "taka": "Delwar Hossain · CC BY-SA 4.0",
-            "notes": "Delwar Hossain · CC BY-SA 4.0",
-        }[asset]
-        text(540, 1310, "Footage: " + credit + " · cropped", 28, "#d5d9ea")
     for begin, end, lines in subs:
         if begin <= time < end:
             for row, line in enumerate(lines):
@@ -293,7 +283,7 @@ if __name__ == "__main__":
     closing_mask = Image.new("L", (1080, 1350), 188)
     sheet = Image.new("RGB", (1296, 270 * ((len(scenes) + 5) // 6)))
     music()
-    command = [
+    raw_input = [
         "ffmpeg",
         "-loglevel",
         "error",
@@ -308,6 +298,8 @@ if __name__ == "__main__":
         "25",
         "-i",
         "-",
+    ]
+    command = raw_input + [
         "-i",
         sys.argv[1],
         "-i",
@@ -328,16 +320,31 @@ if __name__ == "__main__":
         "160k",
         "-movflags",
         "+faststart",
-        "-metadata",
-        "comment=" + Path(__file__).with_name("credits.txt").read_text(),
-        "DevKaj-BD.mp4",
+        "DevKaj-Distributor.mp4",
     ]
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+    clean = raw_input + [
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        "Distributor-Background.mp4",
+    ]
+    with (
+        subprocess.Popen(command, stdin=subprocess.PIPE) as encoder,
+        subprocess.Popen(clean, stdin=subprocess.PIPE) as background,
+    ):
         for index, (start, title, focus, asset, offset, center) in enumerate(scenes):
             closing = index == len(scenes) - 1
             first = round(start * 25)
             count = (1738 if closing else round(scenes[index + 1][0] * 25)) - first
             for number, image in enumerate(footage(asset, offset, center, count)):
+                background.stdin.write(image.tobytes())
                 result = frame(
                     image,
                     (first + number) / 25,
@@ -345,12 +352,11 @@ if __name__ == "__main__":
                     title,
                     focus,
                     closing,
-                    asset,
                 )
                 encoder.stdin.write(result.tobytes())
                 if number == count // 2:
                     sheet.paste(
                         result.resize((216, 270)), (index % 6 * 216, index // 6 * 270)
                     )
-    sheet.save("bangladesh.jpg", quality=94)
-    sys.exit(encoder.returncode)
+    sheet.save("distributor.jpg", quality=94)
+    sys.exit(encoder.returncode or background.returncode)
