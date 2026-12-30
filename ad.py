@@ -382,18 +382,16 @@ def captions(path):
             for stamp in timing.split(" --> ")
         ]
         words = phrase.split()
-        split = min(
-            range(1, len(words)),
-            key=lambda index: abs(
-                font(55).getlength(" ".join(words[:index]))
-                - font(55).getlength(" ".join(words[index:]))
-            ),
-        )
-        lines = (
-            [phrase]
-            if font(55).getlength(phrase) < 920
-            else [" ".join(words[:split]), " ".join(words[split:])]
-        )
+        lines = [phrase]
+        if len(words) > 1 and font(55).getlength(phrase) >= 920:
+            split = min(
+                range(1, len(words)),
+                key=lambda index: abs(
+                    font(55).getlength(" ".join(words[:index]))
+                    - font(55).getlength(" ".join(words[index:]))
+                ),
+            )
+            lines = [" ".join(words[:split]), " ".join(words[split:])]
         result.append((start, end, lines))
     return result
 
