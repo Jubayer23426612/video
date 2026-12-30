@@ -1,14 +1,18 @@
 <!doctype html>
+<html lang="bn">
 <meta charset="utf-8">
-<title>DevKaj ad, 9:16</title>
-<link rel="stylesheet" href="ad.css">
-<div id="stage"></div>
-<div id="flash"></div>
-<div id="wipe"><i></i><i></i><i></i></div>
-<div id="bug"><img src="logo.svg"></div>
-<div id="caption"></div>
-<div id="progress"></div>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevKaj — আপনার ব্যবসার সফটওয়্যার</title>
+<style>
+  @font-face { font-family: Anek; src: url(build/fonts/AnekBangla.ttf); font-weight: 100 800; }
+  body { margin: 0; background: #10142e; display: grid; place-items: center; height: 100dvh; }
+  canvas { width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; }
+</style>
+<canvas width="1080" height="1920"></canvas>
 <script src="captions.js"></script>
+<script src="drawing.js"></script>
+<script src="office.js"></script>
+<script src="product.js"></script>
 <script src="scenes.js"></script>
-<script src="build/frames.js"></script>
 <script src="player.js"></script>
+</html>
