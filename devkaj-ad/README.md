@@ -7,6 +7,21 @@ It fetches Anek Bangla (SIL Open Font License), installs Playwright and Chromium
 then writes `build/devkaj-ad-music.mp4` and `build/devkaj-ad-nomusic.mp4`.
 Both use the same illustration, timed captions, voice and synthesized effects.
 
+## Wholesale and distribution
+
+Use `SUPPLY=1 ./build.sh voice.mp3` for the 71-second wholesale film.
+The edit follows the phrases in `voice-v4.srt` and speech pauses, with short
+Bengali titles instead of a verbatim transcript. `supply/edit.js` controls
+the cuts, `supply/graphics.js` draws the parcels, charts and animated routes,
+and `supply/ledger.js` draws the fictional order, owner report and website.
+The buttons are illustrations. Open `supply.html?t=46.7` after building
+or use `SUPPLY=1 NODE_PATH=build/node_modules node render.js 14 43 50`.
+The MP4s and stills are in `build/supply/`. This build caches Pexels images
+by ID from `supply/photos.txt`, Natural Earth's 1:50m country outlines and
+the Noto Sans Bengali and Barlow Condensed fonts from Google Fonts.
+`supply/prepare.py` selects Bangladesh for the offline canvas. `frame.js`
+provides canvas and image-loading helpers shared with the Jubayer film.
+
 ## Custom software and websites
 
 Run `JUBAYER=1 ./build.sh DevKaj-Jubayer.mp3` to render the 35-second spot in

@@ -15,10 +15,11 @@ import numpy as np
 
 SR = 44100
 ROOT = Path(__file__).parent
-JUBAYER = os.getenv('JUBAYER') == '1'
-STUDIO = not JUBAYER and os.getenv('STUDIO') == '1'
-OUTPUT = ROOT / 'build' / ('jubayer' if JUBAYER else 'studio' if STUDIO else '')
-DURATION = 35 if JUBAYER else 70 if STUDIO else 56
+SUPPLY = os.getenv('SUPPLY') == '1'
+JUBAYER = not SUPPLY and os.getenv('JUBAYER') == '1'
+STUDIO = not (SUPPLY or JUBAYER) and os.getenv('STUDIO') == '1'
+OUTPUT = ROOT / 'build' / ('supply' if SUPPLY else 'jubayer' if JUBAYER else 'studio' if STUDIO else '')
+DURATION = 71 if SUPPLY else 35 if JUBAYER else 70 if STUDIO else 56
 SWEEP_DB, TAP_DB, CHIME_DB = -22, -23, -21
 MUSIC_DB, DUCK_DB = -19, -9
 
@@ -87,6 +88,13 @@ def effects(length, peak):
         taps = (1.98, 2.81, 3.21, 3.63, 7.76, 12.27, 16.14, 17.01, 19.45, 19.54, 19.61,
                 20.35, 20.63, 24.75, 26.68, 27, 27.39)
         chimes = (7.84, 13.55, 27.46, 31.13)
+    if SUPPLY:
+        sweeps = (2.82, 6.51, 8.4, 12.19, 18.73, 22.09, 30.6, 33.88, 35.29, 41.98, 44.87,
+                  48.22, 52.78, 54.94, 59.5, 64.59)
+        taps = (.08, .78, 1.49, 3.77, 4.24, 4.91, 6.65, 6.81, 6.97, 10.72, 12.73, 13.31, 13.89,
+                15.44, 20.2, 24.21, 26, 27.58, 35.56, 36.48, 37.51, 38.93, 39.86, 40.91,
+                45.91, 47.08, 56.74, 57.69, 61.4, 62.06, 63.02)
+        chimes = (5.39, 34.27, 42.39, 49.74, 67.21)
     for at in sweeps:
         time = np.arange(round(.64 * SR)) / SR
         noise = random.normal(size=len(time))
@@ -147,15 +155,18 @@ def score(length):
     track = np.zeros(length)
     beat = .54 if STUDIO else .57
     chords = [(38, 57, 61, 66), (35, 54, 57, 62), (31, 54, 59, 62), (33, 52, 59, 61)]
+    if SUPPLY:
+        beat = .49
+        chords = [(38, 57, 62, 65), (34, 53, 57, 62), (41, 53, 57, 60), (36, 55, 60, 64)]
     for bar, start in enumerate(np.arange(0, DURATION - 1, beat * 4)):
         bass, *chord = chords[bar % len(chords)]
         for note in chord:
             add(track, round(start * SR), .31 * key(note, .89))
         for position in (0, 2.5):
             add(track, round((start + position * beat) * SR), .61 * key(bass, .32))
-        if STUDIO and start < 56:
+        if (STUDIO and start < 56) or (SUPPLY and (start < 9 or 12 <= start < 64)):
             percussion(track, start, beat)
-        if 17 < start < 52 or (STUDIO and 6 < start < 63):
+        if 17 < start < 52 or (STUDIO and 6 < start < 63) or (SUPPLY and 52 <= start < 63):
             for index, position in enumerate((.5, 1.5, 3)):
                 add(track, round((start + position * beat) * SR), .24 * key(chord[index] + 12, .14))
     return fade(track, 2.2)

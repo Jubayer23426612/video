@@ -9,9 +9,18 @@ mkdir -p build/fonts
 # Cache a download only once it has arrived whole: fetch file url
 fetch() { [ -s "$1" ] || { curl -fsSL -o "$1.part" "$2" && mv "$1.part" "$1"; }; }
 
-if [[ ${JUBAYER:-0} = 1 ]]; then
+fonts=https://raw.githubusercontent.com/google/fonts/main/ofl
+if [[ ${SUPPLY:-0} = 1 ]]; then
+  mkdir -p build/supply/photos
+  fetch build/fonts/bengali.ttf "$fonts/notosansbengali/NotoSansBengali%5Bwdth,wght%5D.ttf"
+  fetch build/fonts/condensed.ttf "$fonts/barlowcondensed/BarlowCondensed-Bold.ttf"
+  while read -r name photo; do
+    fetch "build/supply/photos/$name.jpg" "https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  done < supply/photos.txt
+  fetch build/supply/countries.json 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
+  python3 supply/prepare.py
+elif [[ ${JUBAYER:-0} = 1 ]]; then
   mkdir -p build/jubayer/photos
-  fonts=https://raw.githubusercontent.com/google/fonts/main/ofl
   fetch build/fonts/hind.ttf "$fonts/hindsiliguri/HindSiliguri-SemiBold.ttf"
   fetch build/fonts/space.ttf "$fonts/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
   fetch build/fonts/serif.ttf "$fonts/notoserifbengali/NotoSerifBengali%5Bwdth,wght%5D.ttf"
@@ -32,6 +41,7 @@ node "$(node -p 'require.resolve("playwright/package.json").replace("package.jso
 output=build
 if [[ ${STUDIO:-0} = 1 ]]; then output=build/studio; fi
 if [[ ${JUBAYER:-0} = 1 ]]; then output=build/jubayer; fi
+if [[ ${SUPPLY:-0} = 1 ]]; then output=build/supply; fi
 node render.js
 python3 audio.py "$voice"
 ffmpeg -y -v error -framerate 30 -i "$output/shots/%05d.jpg" \

@@ -6,7 +6,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const FPS = 30, WORKERS = 6;
-const [pageName, output, duration] = process.env.JUBAYER === '1' ? ['jubayer', 'build/jubayer', 35] :
+const [pageName, output, duration] = process.env.SUPPLY === '1' ? ['supply', 'build/supply', 71] :
+  process.env.JUBAYER === '1' ? ['jubayer', 'build/jubayer', 35] :
   process.env.STUDIO === '1' ? ['studio', 'build/studio', 70] : ['ad', 'build', 56];
 const local = (...parts) => path.join(__dirname, ...parts);
 const emptyDir = dir => { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); return dir; };

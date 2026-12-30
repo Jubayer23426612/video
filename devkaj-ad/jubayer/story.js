@@ -224,4 +224,5 @@ window.seek = time => {
   }
 };
 
-window.ready = preload().then(() => window.seek(Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0)));
+window.ready = preload('jubayer', ['code', 'office', 'brief', 'work', 'lounge', 'stairs', 'loft', 'studio', 'facade'],
+  ['Space', 'SerifBN', 'Hind']).then(() => window.seek(Math.max(0, Number(new URLSearchParams(location.search).get('t')) || 0)));
