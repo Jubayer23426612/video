@@ -10,4 +10,4 @@ python3 -m venv ../devkaj-env
 ../devkaj-env/bin/python -B render.py ../DevKaj.mp3 ../bn.ttf ../DevKaj.mp4
 ```
 
-`render.py` times 11 scenes to the narration, reflows the `DevKaj.srt` text into Bengali display captions, synthesizes the backing track, and streams frames to FFmpeg. `artwork.py` draws the illustrations, including a fictional sample report. The output is a 1080×1920, 30 fps H.264 MP4 with stereo audio. The render overwrites the destination file.
+`render.py` times 11 scenes to the narration, reads caption timing and text from `DevKaj.srt`, synthesizes the backing track, and streams frames to FFmpeg. Long captions split at word boundaries within their SRT intervals, with time allocated by word count. `artwork.py` draws the illustrations, including a fictional sample report. The output is a 1080×1920, 30 fps H.264 MP4 with stereo audio. The render overwrites the destination file.

@@ -1,7 +1,8 @@
 """Render DevKaj's narrated Bengali spot for a portrait social feed.
 
 The command-line entry point takes the 54.4 second voiceover, Noto Sans
-Bengali variable font and output MP4. frame() is also used for layout proofs.
+Bengali variable font and output MP4. captions() builds the timed display
+phrases for frame(), which is also used for layout proofs.
 """
 
 import argparse
@@ -9,6 +10,7 @@ import re
 import subprocess
 import tempfile
 import wave
+from itertools import pairwise
 from math import sin, pi
 from pathlib import Path
 
@@ -36,30 +38,32 @@ SCENES = [
 ]
 
 
+def _seconds(timestamp):
+    hours, minutes, seconds, millis = map(int, re.split('[:,]', timestamp))
+    return 3600*hours + 60*minutes + seconds + millis/1000
+
+
 def captions():
-    source = Path(__file__).with_name('DevKaj.srt').read_text(encoding='utf8')
-    cues = [block.splitlines()[2] for block in source.strip().split('\n\n')]
-    lines = [
-        (0, cues[0]), (1.53, cues[1]), (3.22, cues[2]),
-        (5.25, cues[3]), (7.07, cues[4]),
-        (8.34, 'DevKaj আপনার প্রতিষ্ঠানের'), (10.22, 'নিয়ম অনুযায়ী software বানিয়ে দেবে।'),
-        (12.75, cues[6]), (14, cues[7]), (14.97, cues[8]), (16.49, cues[9]),
-        (18.25, 'দিন শেষে বিল, বাকি আর'), (19.92, 'কোন ডাক্তারের কত রোগী হলো,'),
-        (21.85, cues[12]), (23.84, cues[13]), (25.44, 'systemটা থাকবে আপনার নিজের'),
-        (27, 'domain আর hosting-এ।'), (28.91, ' '.join(cues[15:18])),
-        (30.62, cues[18]), (32.97, cues[19]), (34.94, cues[20]), (36.85, cues[21]),
-        (39.51, ' '.join(cues[22:24])), (41.13, ' '.join(cues[24:26])),
-        (43.20, 'যেকোনো প্রতিষ্ঠানের জন্য'), (44.64, 'custom software,'),
-        (45.91, cues[27]), (48.73, 'আপনার প্রতিষ্ঠানের জন্য'),
-        (50.44, 'software বানাতে এখনই'), (51.75, 'মেসেজ করুন আমাদের হোয়াটসঅ্যাপে।'),
-    ]
-    if ' '.join(cues) != ' '.join(label for _,label in lines):
-        raise ValueError('The voiceover captions and the edit no longer match')
+    """Keep SRT boundaries, dividing long cues at word breaks within their own duration."""
+    source = Path(__file__).with_name('DevKaj.srt').read_text(encoding='utf-8-sig')
+    breaks = {6: (3,), 15: (4,), 27: (3,), 29: (3, 6)}
     spellings = {'custom':'কাস্টম','software':'সফটওয়্যার','system':'সিস্টেম',
                  'domain':'ডোমেইন','hosting-এ':'হোস্টিংয়ে','hosting':'হোস্টিং',
                  'data':'ডেটা','develop':'ডেভেলপ','website':'ওয়েবসাইট','automation':'অটোমেশন'}
     words = re.compile('|'.join(spellings), re.I)
-    return [(start,words.sub(lambda match: spellings[match[0].lower()],label)) for start,label in lines]
+    lines = {}
+    for block in re.split(r'\n\s*\n', source.strip()):
+        number, timing, content = block.split('\n', 2)
+        start, end = map(_seconds, timing.split('-->'))
+        tokens = words.sub(lambda match: spellings[match[0].lower()], content).split()
+        offsets = (0, *breaks.get(int(number), ()), len(tokens))
+        for left, right in pairwise(offsets):
+            if end <= start or left >= right:
+                raise ValueError(f'Invalid timing or word break in cue {number}')
+            onset = start + (end-start)*left/len(tokens)
+            lines[onset] = ' '.join(tokens[left:right])
+        lines[end] = ''
+    return sorted(lines.items())
 
 
 def frame(surface, time, font, subtitles):
@@ -95,10 +99,10 @@ def frame(surface, time, font, subtitles):
         draw(local)
     if index==4:
         art.text('নমুনা হিসাব',360,942,21,art.ICE,600)
-    cue_start, label = next(cue for cue in reversed(subtitles) if cue[0]<=time)
+    cue_start, label = next((cue for cue in reversed(subtitles) if cue[0]<=time), (0, ''))
     level = 1043+9*(1-art.ease(time,cue_start,.2))
-    lines = [label]
-    if len(label)>28:
+    lines = [label] if label else []
+    if len(label)>28 and ' ' in label:
         spaces = [pos for pos,char in enumerate(label) if char==' ']
         split = min(spaces,key=lambda pos: abs(pos-len(label)/2))
         lines = [label[:split],label[split+1:]]
